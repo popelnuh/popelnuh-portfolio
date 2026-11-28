@@ -165,11 +165,20 @@ import Layout from '../layouts/Layout.astro';
 					<h3>Weekly security scan</h3>
 					<p>
 						The{' '}
-						<a
-							href="https://github.com/popelnuh/popelnuh-portfolio/blob/main/.github/workflows/security-scan.yml"
+						<a href="https://github.com/popelnuh/popelnuh-portfolio/blob/main/.github/workflows/security-scan.yml"
 							>Security Scan workflow</a
 						>
-						{' '}runs <code>npm audit</code> and OWASP ZAP Baseline DAST against the live site.
+						{' '}runs <code>npm audit</code> and{' '}
+						<a
+							href="https://www.zaproxy.org/docs/docker/baseline-scan/"
+							target="_blank"
+							rel="noopener noreferrer"
+							>OWASP ZAP Baseline DAST</a
+						>
+						{' '}to check dependencies for vulnerabilities and passively scan the live site,
+						spidering public routes to verify security headers (CSP, HSTS,
+						X-Content-Type-Options), cookie flags, and information-disclosure risks without
+						impacting production traffic.
 					</p>
 				</li>
 			</ol>

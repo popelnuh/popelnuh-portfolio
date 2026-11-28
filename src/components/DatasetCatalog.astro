@@ -1,0 +1,89 @@
+---
+interface Props {
+  category?: string;
+}
+
+const { category = "" } = Astro.props;
+---
+
+<section data-dataset-catalog data-category={category}>
+  <p data-status>Loading datasets...</p>
+  <ul data-list hidden></ul>
+</section>
+
+<script>
+  import { fetchDatasets } from "../lib/datasetsApi";
+
+  const containers = document.querySelectorAll<HTMLElement>("[data-dataset-catalog]");
+
+  for (const container of containers) {
+    const statusEl = container.querySelector<HTMLElement>("[data-status]")!;
+    const listEl = container.querySelector<HTMLUListElement>("[data-list]")!;
+    const category = container.dataset.category || undefined;
+
+    fetchDatasets(category)
+      .then((datasets) => {
+        if (datasets.length === 0) {
+          statusEl.textContent = "No datasets found.";
+          return;
+        }
+
+        listEl.innerHTML = datasets
+          .map(
+            (d) => `
+              <li>
+                <strong>${d.title}</strong> (${d.countryCount} countries)
+                <p>${d.description}</p>
+              </li>
+            `
+          )
+          .join("");
+
+        statusEl.hidden = true;
+        listEl.hidden = false;
+      })
+      .catch((err) => {
+        console.error(err);
+        statusEl.textContent = "Could not load datasets right now.";
+      });
+  }
+</script>
+
+<style>
+  section[data-dataset-catalog] {
+    margin-top: 1.5rem;
+    color: var(--text-body);
+    font-family: system-ui, sans-serif;
+    font-size: 0.9rem;
+  }
+
+  [data-status] {
+    margin: 0;
+    color: var(--text-body);
+  }
+
+  ul[data-list]:not([hidden]) {
+    display: grid;
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  ul[data-list] li {
+    border: 1px solid var(--border-subtle);
+    border-radius: 8px;
+    padding: 1rem;
+    background: #fff;
+  }
+
+  ul[data-list] strong {
+    color: var(--accent);
+  }
+
+  ul[data-list] p {
+    margin: 0.5rem 0 0;
+    color: var(--text-body);
+    line-height: 1.5;
+  }
+</style>
