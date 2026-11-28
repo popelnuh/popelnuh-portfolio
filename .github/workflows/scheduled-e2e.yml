@@ -23,23 +23,29 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
+
       - name: Install dependencies
         run: npm ci
+
       - name: Run unit tests with coverage
         run: npm run test:coverage
+
       - name: Install Playwright Chromium
         run: npx playwright install --with-deps chromium
+
       - name: Run Playwright tests against live site
         run: npm run test:e2e
         env:
           BASE_URL: https://www.popelnuh.com
+
       - name: Upload Playwright report
-        if: always()
+        if: always() && !cancelled()
         uses: actions/upload-artifact@v4
         with:
           name: test-reports
@@ -49,11 +55,13 @@ jobs:
             test-results/
           retention-days: 14
           if-no-files-found: warn
+
       - name: Configure GitHub Pages
-        if: always()
+        if: always() && !cancelled()
         uses: actions/configure-pages@v5
+
       - name: Stage reports for GitHub Pages
-        if: always()
+        if: always() && !cancelled()
         shell: bash
         run: |
           mkdir -p reports-site
@@ -90,17 +98,21 @@ jobs:
           </body>
           </html>
           HTML
+
       - name: Upload Pages artifact
-        if: always()
+        id: upload-pages
+        if: always() && !cancelled()
         uses: actions/upload-pages-artifact@v3
         with:
-          path: reports-site/
+          path: reports-site
+
       - name: Deploy reports to GitHub Pages
-        if: always()
         id: deployment
+        if: always() && !cancelled() && steps.upload-pages.outcome == 'success'
         uses: actions/deploy-pages@v4
+
       - name: Write test summary
-        if: always()
+        if: always() && !cancelled()
         env:
           REPORT_BASE_URL: ${{ steps.deployment.outputs.page_url }}
         shell: bash
