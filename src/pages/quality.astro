@@ -161,17 +161,26 @@ import Layout from '../layouts/Layout.astro';
 						and publishes each HTML report to GitHub Pages.
 					</p>
 				</li>
-				<li class="pipeline-card" data-testid="quality-security-pipeline">
-					<h3>Weekly security scan</h3>
-					<p>
-						The{' '}
-						<a
-							href="https://github.com/popelnuh/popelnuh-portfolio/blob/main/.github/workflows/security-scan.yml"
-							>Security Scan workflow</a
-						>
-						{' '}runs <code>npm audit</code> and OWASP ZAP Baseline DAST against the live site.
-					</p>
-				</li>
+<li class="pipeline-card" data-testid="quality-security-pipeline">
+	<h3>Weekly security scan</h3>
+	<p>
+		The{' '}
+		<a
+			href="https://github.com/popelnuh/popelnuh-portfolio/blob/main/.github/workflows/security-scan.yml"
+			>Security Scan workflow</a
+		>
+		{' '}runs <code>npm audit</code> for dependency vulnerabilities and an{' '}
+		<a
+			href="https://www.zaproxy.org/docs/docker/baseline-scan/"
+			target="_blank"
+			rel="noopener noreferrer"
+			>OWASP ZAP Baseline DAST</a
+		>
+		{' '}passive scan against the live site—spidering public routes to verify
+		security headers (CSP, HSTS, X-Content-Type-Options), cookie flags, and
+		information-disclosure risks without impacting production traffic.
+	</p>
+</li>
 			</ol>
 		</section>
 
