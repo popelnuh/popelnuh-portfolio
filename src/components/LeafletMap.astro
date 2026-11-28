@@ -1,5 +1,6 @@
 ---
 import { mapStrategies, type MapStrategyKey } from '../lib/mapStrategies';
+import DatasetCatalog from './DatasetCatalog.astro';
 
 interface Props {
 	boundariesUrl?: string;
@@ -38,6 +39,7 @@ const {
 	></div>
 	<p class="map-status" role="status" aria-live="polite">Loading map data…</p>
 </div>
+<DatasetCatalog category="education" />
 
 <script>
 	import * as L from 'leaflet';
