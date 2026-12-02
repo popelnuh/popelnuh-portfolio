@@ -181,8 +181,4 @@ The GitHub Actions workflow runs the test lint gate and Playwright tests on push
 active pull requests. A passing test job gates the Azure Static Web Apps build and deployment;
 pushes to `main` deploy the site, and pull requests use preview deployments.
 
-## Roadmap
 
-- [ ] Configure the custom domain `popelnuh.com`.
-- [ ] Expand the map metrics with additional Eurostat and OECD datasets.
-- [ ] Expand Playwright coverage with accessibility and visual regression checks.
