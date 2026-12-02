@@ -287,8 +287,11 @@ const currentPathname = Astro.url.pathname.replace(/\/+$/, '') || '/';
 	.actions-badges {
 		display: flex;
 		flex: 0 0 auto;
+		flex-wrap: wrap;
 		align-items: center;
+		justify-content: center;
 		gap: 8px;
+		max-width: 100%;
 	}
 
 	.actions-badge {

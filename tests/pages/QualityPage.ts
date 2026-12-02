@@ -4,6 +4,7 @@ export class QualityPage {
 	readonly heading: Locator;
 	readonly statusStrip: Locator;
 	readonly statusBadges: Locator;
+	readonly apiTestsBadge: Locator;
 	readonly reportLink: Locator;
 	readonly codeLinks: Locator;
 	readonly unitPipelineCard: Locator;
@@ -26,6 +27,7 @@ export class QualityPage {
 		this.heading = page.getByTestId('quality-heading');
 		this.statusStrip = page.getByTestId('quality-status');
 		this.statusBadges = this.statusStrip.getByRole('img');
+		this.apiTestsBadge = page.getByTestId('quality-api-tests-badge');
 		this.reportLink = page.getByTestId('quality-report-link');
 		this.codeLinks = page.getByTestId('quality-code-links');
 		this.unitPipelineCard = page.getByTestId('quality-unit-pipeline');
