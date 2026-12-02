@@ -10,8 +10,12 @@ function isBlockedLocalViteHmrError(message: string): boolean {
 	const viteHmrClientCascade =
 		message.includes("[vite] TypeError: Cannot read properties of undefined (reading 'send')") &&
 		message.includes('/@vite/client');
+	const failedViteErrorSend =
+		message.startsWith(
+			"Failed to send error to Vite server: TypeError: Cannot read properties of undefined (reading 'send')",
+		) && message.includes('/@vite/client');
 
-	return blockedLocalWebSocket || failedViteWebSocket || viteHmrClientCascade;
+	return blockedLocalWebSocket || failedViteWebSocket || viteHmrClientCascade || failedViteErrorSend;
 }
 
 export class SecurityPage {

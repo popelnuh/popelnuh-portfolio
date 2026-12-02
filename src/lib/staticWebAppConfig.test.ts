@@ -34,6 +34,9 @@ describe('Azure Static Web Apps configuration', () => {
 		]) {
 			expect(policy).toContain(directive);
 		}
+		expect(policy.split(';').map((directive) => directive.trim())).toContain(
+			"connect-src 'self'",
+		);
 	});
 
 	it('rewrites not-found responses to the custom page without changing the status', () => {
