@@ -22,7 +22,14 @@ When('I view the Quality page on mobile', async ({ qualityPage }) => {
 });
 
 Then('the Quality page exposes its status badges and engineering sections', async ({ qualityPage }) => {
-	await expect(qualityPage.statusBadges).toHaveCount(4);
+	await expect(qualityPage.statusBadges).toHaveCount(5);
+	await expect(qualityPage.apiTestsBadge).toHaveAttribute(
+		'href',
+		'https://github.com/popelnuh/popelnuh-api/actions/workflows/api-tests.yml',
+	);
+	await expect(qualityPage.apiTestsBadge).toHaveAttribute('target', '_blank');
+	await expect(qualityPage.apiTestsBadge).toHaveAttribute('rel', 'noopener noreferrer');
+	await expect(qualityPage.apiTestsBadge.getByRole('img')).toHaveAttribute('alt', 'API Tests');
 	await expect(qualityPage.testPyramidHeading).toBeVisible();
 	await expect(qualityPage.monitoringHeading).toBeVisible();
 	await expect(qualityPage.guardrailsHeading).toBeVisible();

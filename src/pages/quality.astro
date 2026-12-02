@@ -46,6 +46,19 @@ import Layout from '../layouts/Layout.astro';
 					/>
 				</a>
 				<a
+					href="https://github.com/popelnuh/popelnuh-api/actions/workflows/api-tests.yml"
+					target="_blank"
+					rel="noopener noreferrer"
+					aria-label="API Tests workflow status"
+					data-testid="quality-api-tests-badge"
+				>
+					<img
+						src="https://img.shields.io/github/actions/workflow/status/popelnuh/popelnuh-api/api-tests.yml?branch=main&amp;style=flat-square&amp;label=API%20Tests&amp;labelColor=0f172a&amp;color=10b981"
+						alt="API Tests"
+						height="20"
+					/>
+				</a>
+				<a
 					href="https://github.com/popelnuh/popelnuh-portfolio/actions/workflows/scheduled-e2e.yml"
 					target="_blank"
 					rel="noopener noreferrer"
@@ -106,6 +119,15 @@ import Layout from '../layouts/Layout.astro';
 						Pure TypeScript logic is tested in isolation: URL deep-link state in
 						<code>src/lib/urlState.ts</code>, dataset helpers, and data contracts. These focused
 						checks run in milliseconds and catch regressions on every push.
+					</p>
+				</article>
+				<article class="detail-card">
+					<p class="card-tag">SERVICE LAYER · BDD</p>
+					<h3>API Functional &amp; Schema Tests (RestSharp + Reqnroll)</h3>
+					<p>
+						Gherkin <code>.feature</code> specifications in the .NET 10 API repository verify HTTP
+						status codes, response headers, and JSON contracts with NJsonSchema and Shouldly—running
+						automatically on push and on a daily GitHub Actions schedule.
 					</p>
 				</article>
 				<article class="detail-card">
@@ -373,7 +395,7 @@ import Layout from '../layouts/Layout.astro';
 
 	.test-grid {
 		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
+		grid-template-columns: repeat(3, minmax(0, 1fr));
 		gap: 18px;
 	}
 

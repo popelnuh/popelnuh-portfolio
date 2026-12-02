@@ -116,6 +116,21 @@ const currentPathname = Astro.url.pathname.replace(/\/+$/, '') || '/';
 					</a>
 					<a
 						class="actions-badge"
+						href="https://github.com/popelnuh/popelnuh-api/actions/workflows/api-tests.yml"
+						target="_blank"
+						rel="noopener noreferrer"
+						aria-label="API Tests workflow status"
+						data-track="footer-api-tests-badge"
+						data-testid="footer-api-tests-badge"
+					>
+						<img
+							src="https://img.shields.io/github/actions/workflow/status/popelnuh/popelnuh-api/api-tests.yml?branch=main&amp;style=flat-square&amp;label=API%20Tests&amp;labelColor=0f172a&amp;color=10b981"
+							alt="API Tests"
+							height="20"
+						/>
+					</a>
+					<a
+						class="actions-badge"
 						href="https://github.com/popelnuh/popelnuh-portfolio/actions/workflows/scheduled-e2e.yml"
 						target="_blank"
 						rel="noopener noreferrer"
@@ -272,8 +287,11 @@ const currentPathname = Astro.url.pathname.replace(/\/+$/, '') || '/';
 	.actions-badges {
 		display: flex;
 		flex: 0 0 auto;
+		flex-wrap: wrap;
 		align-items: center;
+		justify-content: center;
 		gap: 8px;
+		max-width: 100%;
 	}
 
 	.actions-badge {
