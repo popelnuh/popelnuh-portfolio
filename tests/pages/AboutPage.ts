@@ -12,12 +12,14 @@ export class AboutPage {
 	readonly aboutGrid: Locator;
 	readonly glanceHeading: Locator;
 	readonly location: Locator;
+	readonly bioLocation: Locator;
 	readonly certification: Locator;
 	readonly experience: Locator;
 	readonly coreStack: Locator;
 	readonly impactSection: Locator;
 	readonly impactHeading: Locator;
-	readonly impactItems: Locator;
+	readonly impactCards: Locator;
+	readonly impactTitles: Locator;
 	readonly sandboxNote: Locator;
 	readonly footer: Locator;
 	readonly liveE2EBadge: Locator;
@@ -35,6 +37,10 @@ export class AboutPage {
 		this.aboutGrid = page.getByTestId('about-grid');
 		this.glanceHeading = page.getByRole('heading', { name: 'At a Glance', exact: true });
 		this.location = page.getByText('55.86° N, 4.25° W · Scotland, UK', { exact: true });
+		this.bioLocation = page.getByText(
+			'Based in Scotland, UK. Away from the keyboard, I’m usually experimenting with sourdough and home baking, out for a run, painting, or planning my next trip.',
+			{ exact: true },
+		);
 		this.certification = page.getByText('ISTQB · CSM · Azure (AZ-900)', { exact: true });
 		this.experience = page.getByText('10+ years in QA & Automation', { exact: true });
 		this.coreStack = page.getByRole('list', { name: 'Core technologies' });
@@ -43,8 +49,9 @@ export class AboutPage {
 			name: 'Selected Impact',
 			exact: true,
 		});
-		this.impactItems = this.impactSection.getByRole('listitem');
-		this.sandboxNote = this.impactSection.getByText(
+		this.impactCards = this.impactSection.getByRole('article');
+		this.impactTitles = this.impactSection.getByRole('heading', { level: 3 });
+		this.sandboxNote = this.bioCard.getByText(
 			'I also treat this site as a live engineering sandbox—a place to practically learn new frameworks, CI/CD patterns, and AI-assisted workflows by shipping and maintaining them in a real pipeline, rather than just reading the docs.',
 			{ exact: true },
 		);

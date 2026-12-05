@@ -26,7 +26,16 @@ import Layout from '../layouts/Layout.astro';
             European data maps backed by clean architecture patterns and
             automated tests.
           </p>
-          <p>Based in Scotland, UK.</p>
+          <p>
+            I also treat this site as a live engineering sandbox—a place to
+            practically learn new frameworks, CI/CD patterns, and AI-assisted
+            workflows by shipping and maintaining them in a real pipeline,
+            rather than just reading the docs.
+          </p>
+          <p>
+            Based in Scotland, UK. Away from the keyboard, I’m usually experimenting with sourdough
+            and home baking, out for a run, painting, or planning my next trip.
+          </p>
         </article>
 
 				<div class="links" aria-label="Contact and professional profiles">
@@ -120,36 +129,40 @@ import Layout from '../layouts/Layout.astro';
 		</div>
 
 		<section class="impact-section" aria-labelledby="impact-heading">
-			<div class="bio-card impact-card">
-				<h2 id="impact-heading">Selected Impact</h2>
-				<ul class="impact-list">
-					<li>
-						<strong>Playwright migration architecture:</strong> Designed a bridge-pattern migration
-						framework from legacy Selenium to .NET Playwright, allowing multiple product teams to adopt
-						Playwright incrementally and write new UI tests without stalling active delivery.
-					</li>
-					<li>
-						<strong>Cross-team delivery &amp; quality leadership:</strong> Coordinated end-to-end testing
-						and senior stakeholder reporting across three engineering teams for a complex rebates
-						application, while establishing release readiness checklists and leading Quality Community
-						sessions.
-					</li>
-					<li>
-						<strong>API &amp; CI/CD automation from scratch:</strong> Built greenfield C# (RestSharp/SpecFlow)
-						API test suites and Azure DevOps integration and performance testing pipelines across
-						regulated US healthcare finance systems, catching defects earlier in the delivery cycle.
-					</li>
-					<li>
-						<strong>Full-stack &amp; hardware-to-cloud testing:</strong> Tested systems ranging from
-						cloud-based financial reimbursement platforms to multi-OS video streaming and on-premises
-						site acceptance testing of body-worn camera hardware and firmware.
-					</li>
-				</ul>
-				<p class="sandbox-note">
-					I also treat this site as a live engineering sandbox—a place to practically learn new
-					frameworks, CI/CD patterns, and AI-assisted workflows by shipping and maintaining them in
-					a real pipeline, rather than just reading the docs.
-				</p>
+			<h2 class="impact-heading" id="impact-heading">Selected Impact</h2>
+			<div class="impact-grid">
+				<article class="impact-card">
+					<h3>Playwright migration architecture</h3>
+					<p>
+						Designed a bridge-pattern migration framework from legacy Selenium to .NET Playwright,
+						allowing multiple product teams to adopt Playwright incrementally and write new UI tests
+						without stalling active delivery.
+					</p>
+				</article>
+				<article class="impact-card">
+					<h3>Cross-team delivery &amp; quality leadership</h3>
+					<p>
+						Coordinated end-to-end testing and senior stakeholder reporting across three engineering
+						teams for a complex rebates application, while establishing release readiness checklists
+						and leading Quality Community sessions.
+					</p>
+				</article>
+				<article class="impact-card">
+					<h3>API &amp; CI/CD automation from scratch</h3>
+					<p>
+						Built greenfield C# (RestSharp/SpecFlow) API test suites and Azure DevOps integration and
+						performance testing pipelines across regulated US healthcare finance systems, catching
+						defects earlier in the delivery cycle.
+					</p>
+				</article>
+				<article class="impact-card">
+					<h3>Full-stack &amp; hardware-to-cloud testing</h3>
+					<p>
+						Tested systems ranging from cloud-based financial reimbursement platforms to multi-OS
+						video streaming and on-premises site acceptance testing of body-worn camera hardware and
+						firmware.
+					</p>
+				</article>
 			</div>
 		</section>
 	</section>
@@ -233,39 +246,45 @@ import Layout from '../layouts/Layout.astro';
 	}
 
 	.impact-section {
-		margin-top: 24px;
+		margin-top: 64px;
+	}
+
+	.metadata dt,
+	.impact-heading {
+		color: var(--accent-muted);
+		font-size: 0.78rem;
+		font-weight: 700;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+	}
+
+	.impact-heading {
+		margin: 0 0 16px;
+	}
+
+	.impact-grid {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 16px;
 	}
 
 	.impact-card {
-		padding: 24px 28px;
+		padding: 22px 24px;
+		border: 1px solid var(--border-subtle);
+		border-radius: 12px;
+		background: white;
+		box-shadow: 0 12px 32px rgba(15, 23, 42, 0.05);
 	}
 
-	.impact-card h2 {
-		margin: 0 0 14px;
+	.impact-card h3 {
+		margin: 0 0 10px;
 		color: var(--text-primary);
-		font-size: 1.25rem;
-		letter-spacing: -0.02em;
+		font-size: 1.05rem;
+		line-height: 1.4;
 	}
 
-	.impact-list {
-		display: grid;
-		gap: 10px;
+	.impact-card p {
 		margin: 0;
-		padding-left: 1.25rem;
-	}
-
-	.impact-list li {
-		color: var(--text-body);
-		font-size: 0.95rem;
-		line-height: 1.65;
-	}
-
-	.impact-list strong {
-		color: var(--text-primary);
-	}
-
-	.sandbox-note {
-		margin: 16px 0 0;
 		color: var(--text-body);
 		font-size: 0.95rem;
 		line-height: 1.65;
@@ -295,11 +314,6 @@ import Layout from '../layouts/Layout.astro';
 
 	.metadata dt {
 		margin-bottom: 4px;
-		color: var(--accent-muted);
-		font-size: 0.78rem;
-		font-weight: 700;
-		letter-spacing: 0.06em;
-		text-transform: uppercase;
 	}
 
 	.metadata dd {
@@ -399,6 +413,10 @@ import Layout from '../layouts/Layout.astro';
 
 	@media (max-width: 760px) {
 		.about-grid {
+			grid-template-columns: 1fr;
+		}
+
+		.impact-grid {
 			grid-template-columns: 1fr;
 		}
 

@@ -90,18 +90,32 @@ Then('the About page shows the profile and location', async ({ aboutPage }) => {
 	await expect(aboutPage.bioCard).toBeVisible();
 	await expect(aboutPage.glanceHeading).toBeVisible();
 	await expect(aboutPage.location).toBeVisible();
+	await expect(aboutPage.bioLocation).toBeVisible();
 	await expect(aboutPage.certification).toBeVisible();
 	await expect(aboutPage.experience).toBeVisible();
 });
 
 Then('the About page shows selected impact', async ({ aboutPage }) => {
 	await expect(aboutPage.impactHeading).toBeVisible();
-	await expect(aboutPage.impactItems).toHaveText([
-		'Playwright migration architecture: Designed a bridge-pattern migration framework from legacy Selenium to .NET Playwright, allowing multiple product teams to adopt Playwright incrementally and write new UI tests without stalling active delivery.',
-		'Cross-team delivery & quality leadership: Coordinated end-to-end testing and senior stakeholder reporting across three engineering teams for a complex rebates application, while establishing release readiness checklists and leading Quality Community sessions.',
-		'API & CI/CD automation from scratch: Built greenfield C# (RestSharp/SpecFlow) API test suites and Azure DevOps integration and performance testing pipelines across regulated US healthcare finance systems, catching defects earlier in the delivery cycle.',
-		'Full-stack & hardware-to-cloud testing: Tested systems ranging from cloud-based financial reimbursement platforms to multi-OS video streaming and on-premises site acceptance testing of body-worn camera hardware and firmware.',
+	await expect(aboutPage.impactCards).toHaveCount(4);
+	await expect(aboutPage.impactTitles).toHaveText([
+		'Playwright migration architecture',
+		'Cross-team delivery & quality leadership',
+		'API & CI/CD automation from scratch',
+		'Full-stack & hardware-to-cloud testing',
 	]);
+	await expect(aboutPage.impactCards.nth(0)).toContainText(
+		'Designed a bridge-pattern migration framework from legacy Selenium to .NET Playwright, allowing multiple product teams to adopt Playwright incrementally and write new UI tests without stalling active delivery.',
+	);
+	await expect(aboutPage.impactCards.nth(1)).toContainText(
+		'Coordinated end-to-end testing and senior stakeholder reporting across three engineering teams for a complex rebates application, while establishing release readiness checklists and leading Quality Community sessions.',
+	);
+	await expect(aboutPage.impactCards.nth(2)).toContainText(
+		'Built greenfield C# (RestSharp/SpecFlow) API test suites and Azure DevOps integration and performance testing pipelines across regulated US healthcare finance systems, catching defects earlier in the delivery cycle.',
+	);
+	await expect(aboutPage.impactCards.nth(3)).toContainText(
+		'Tested systems ranging from cloud-based financial reimbursement platforms to multi-OS video streaming and on-premises site acceptance testing of body-worn camera hardware and firmware.',
+	);
 	await expect(aboutPage.sandboxNote).toBeVisible();
 });
 
