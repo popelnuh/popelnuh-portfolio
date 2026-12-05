@@ -33,6 +33,9 @@ Given('I open the home page', async ({ homePage }) => {
 
 Then('the home page introduces the portfolio', async ({ homePage }) => {
 	await expect(homePage.heading).toHaveText('Testing complex systems. Mapping data.');
+	await expect(homePage.roleStackLine).toHaveText(
+		'Senior Automation Engineer (SDET) · .NET/C#, Playwright, TypeScript, CI/CD, API & Performance Testing',
+	);
 	await expect(homePage.intro).toContainText('turn public datasets into interactive maps.');
 });
 
@@ -41,12 +44,12 @@ Then('the home page exposes favicon and social metadata', async ({ homePage }) =
 	await expect(homePage.svgFavicon).toHaveAttribute('href', '/favicon.svg?v=2');
 	await expect(homePage.descriptionMeta).toHaveAttribute(
 		'content',
-		'Senior Test Automation Engineer, SDTE. Interactive European data maps, clean architecture, and quality automation.',
+		'Senior Test Automation Engineer (SDET). Interactive European data maps, clean architecture, and quality automation.',
 	);
 	await expect(homePage.ogTitleMeta).toHaveAttribute('content', 'Home | Zlata Popelnuh');
 	await expect(homePage.ogDescriptionMeta).toHaveAttribute(
 		'content',
-		'Senior Test Automation Engineer, SDTE. Interactive European data maps, clean architecture, and quality automation.',
+		'Senior Test Automation Engineer (SDET). Interactive European data maps, clean architecture, and quality automation.',
 	);
 	await expect(homePage.ogTypeMeta).toHaveAttribute('content', 'website');
 	await expect(homePage.twitterCardMeta).toHaveAttribute('content', 'summary');
@@ -69,9 +72,13 @@ Then('the focus area cards link to their destinations', async ({ homePage }) => 
 	await expect(homePage.geospatialFocusLink).toHaveAttribute('href', '/maps');
 });
 
-Then('the home page offers Maps and About links', async ({ homePage }) => {
-	await expect(homePage.exploreMapsLink).toHaveAttribute('href', '/maps');
+Then('the home page offers Quality and About links', async ({ homePage }) => {
+	await expect(homePage.exploreQualityLink).toHaveAttribute('href', '/quality');
 	await expect(homePage.aboutLink).toHaveAttribute('href', '/about');
+});
+
+When('I follow the Quality architecture CTA', async ({ homePage }) => {
+	await homePage.openQualityFromHero();
 });
 
 Given('I open the About page', async ({ aboutPage }) => {
@@ -83,8 +90,33 @@ Then('the About page shows the profile and location', async ({ aboutPage }) => {
 	await expect(aboutPage.bioCard).toBeVisible();
 	await expect(aboutPage.glanceHeading).toBeVisible();
 	await expect(aboutPage.location).toBeVisible();
+	await expect(aboutPage.bioLocation).toBeVisible();
 	await expect(aboutPage.certification).toBeVisible();
 	await expect(aboutPage.experience).toBeVisible();
+});
+
+Then('the About page shows selected impact', async ({ aboutPage }) => {
+	await expect(aboutPage.impactHeading).toBeVisible();
+	await expect(aboutPage.impactCards).toHaveCount(4);
+	await expect(aboutPage.impactTitles).toHaveText([
+		'Playwright migration architecture',
+		'Cross-team delivery & quality leadership',
+		'API & CI/CD automation from scratch',
+		'Full-stack & hardware-to-cloud testing',
+	]);
+	await expect(aboutPage.impactCards.nth(0)).toContainText(
+		'Designed a bridge-pattern migration framework from legacy Selenium to .NET Playwright, allowing multiple product teams to adopt Playwright incrementally and write new UI tests without stalling active delivery.',
+	);
+	await expect(aboutPage.impactCards.nth(1)).toContainText(
+		'Coordinated end-to-end testing and senior stakeholder reporting across three engineering teams for a complex rebates application, while establishing release readiness checklists and leading Quality Community sessions.',
+	);
+	await expect(aboutPage.impactCards.nth(2)).toContainText(
+		'Built greenfield C# (RestSharp/SpecFlow) API test suites and Azure DevOps integration and performance testing pipelines across regulated US healthcare finance systems, catching defects earlier in the delivery cycle.',
+	);
+	await expect(aboutPage.impactCards.nth(3)).toContainText(
+		'Tested systems ranging from cloud-based financial reimbursement platforms to multi-OS video streaming and on-premises site acceptance testing of body-worn camera hardware and firmware.',
+	);
+	await expect(aboutPage.sandboxNote).toBeVisible();
 });
 
 Then('the About page lists its core stack', async ({ aboutPage }) => {

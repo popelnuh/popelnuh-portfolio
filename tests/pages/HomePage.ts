@@ -5,8 +5,9 @@ export class HomePage {
 	readonly nav: NavBarComponent;
 	readonly heading: Locator;
 	readonly intro: Locator;
+	readonly roleStackLine: Locator;
 	readonly aboutLink: Locator;
-	readonly exploreMapsLink: Locator;
+	readonly exploreQualityLink: Locator;
 	readonly focusAreas: Locator;
 	readonly qualityFocusLink: Locator;
 	readonly architectureFocusLink: Locator;
@@ -23,8 +24,15 @@ export class HomePage {
 		this.nav = new NavBarComponent(page);
 		this.heading = page.getByRole('heading', { level: 1 });
 		this.intro = page.getByText('I’m Zlata Popelnuh', { exact: false });
+		this.roleStackLine = page.getByText(
+			'Senior Automation Engineer (SDET) · .NET/C#, Playwright, TypeScript, CI/CD, API & Performance Testing',
+			{ exact: true },
+		);
 		this.aboutLink = page.getByRole('link', { name: 'Learn more about me', exact: true });
-		this.exploreMapsLink = page.getByRole('link', { name: 'Explore Maps' });
+		this.exploreQualityLink = page.getByRole('link', {
+			name: 'Explore Quality Architecture',
+			exact: true,
+		});
 		this.focusAreas = page.getByRole('region', { name: 'Focus Areas' });
 		this.qualityFocusLink = page.getByTestId('focus-quality-link');
 		this.architectureFocusLink = page.getByTestId('focus-architecture-link');
@@ -44,6 +52,10 @@ export class HomePage {
 
 	async openAbout(): Promise<void> {
 		await this.aboutLink.click();
+	}
+
+	async openQualityFromHero(): Promise<void> {
+		await this.exploreQualityLink.click();
 	}
 
 	async openQualityFromFocusCard(): Promise<void> {

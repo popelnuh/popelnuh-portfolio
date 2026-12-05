@@ -4,6 +4,7 @@ Feature: About page
   Scenario: Review the profile and contact options
     Given I open the About page
     Then the About page shows the profile and location
+    And the About page shows selected impact
     And the About page lists its core stack
     And the About page provides LinkedIn, GitHub, and email links
     When I click the email link
