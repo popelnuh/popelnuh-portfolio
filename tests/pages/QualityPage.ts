@@ -20,6 +20,13 @@ export class QualityPage {
 	readonly monitoringHeading: Locator;
 	readonly guardrailsHeading: Locator;
 	readonly inspectCodeHeading: Locator;
+	readonly sectionJumpLinks: Locator;
+	readonly verificationSection: Locator;
+	readonly deliverySection: Locator;
+	readonly guardrailsSection: Locator;
+	readonly transparencySection: Locator;
+	readonly deliveryBoundary: Locator;
+	readonly guardrailsBoundary: Locator;
 	readonly agentsLink: Locator;
 	readonly playwrightConfigLink: Locator;
 	readonly promptsLink: Locator;
@@ -66,6 +73,19 @@ export class QualityPage {
 			exact: true,
 		});
 		this.inspectCodeHeading = page.getByRole('heading', { name: 'Inspect the Code', exact: true });
+		this.sectionJumpLinks = page
+			.getByRole('navigation', { name: 'Quality sections' })
+			.getByRole('link');
+		this.verificationSection = page.getByRole('region', { name: 'The Test Pyramid' });
+		this.deliverySection = page.getByRole('region', {
+			name: 'CI/CD & Synthetic Monitoring',
+		});
+		this.guardrailsSection = page.getByRole('region', {
+			name: 'AI-Assisted Engineering Guardrails',
+		});
+		this.transparencySection = page.getByRole('region', { name: 'Inspect the Code' });
+		this.deliveryBoundary = page.getByTestId('quality-delivery-boundary');
+		this.guardrailsBoundary = page.getByTestId('quality-guardrails-boundary');
 		this.agentsLink = page.getByTestId('quality-code-agents');
 		this.playwrightConfigLink = page.getByTestId('quality-code-config');
 		this.promptsLink = page.getByTestId('quality-code-prompts');

@@ -15,6 +15,9 @@ export class AboutPage {
 	readonly certification: Locator;
 	readonly experience: Locator;
 	readonly coreStack: Locator;
+	readonly impactSection: Locator;
+	readonly impactHeading: Locator;
+	readonly impactItems: Locator;
 	readonly footer: Locator;
 	readonly liveE2EBadge: Locator;
 	readonly liveE2EBadgeImage: Locator;
@@ -34,6 +37,12 @@ export class AboutPage {
 		this.certification = page.getByText('ISTQB · CSM · Azure (AZ-900)', { exact: true });
 		this.experience = page.getByText('10+ years in QA & Automation', { exact: true });
 		this.coreStack = page.getByRole('list', { name: 'Core technologies' });
+		this.impactSection = page.getByRole('region', { name: 'Selected Impact' });
+		this.impactHeading = this.impactSection.getByRole('heading', {
+			name: 'Selected Impact',
+			exact: true,
+		});
+		this.impactItems = this.impactSection.getByRole('listitem');
 		this.footer = page.getByRole('contentinfo');
 		this.liveE2EBadge = page.getByTestId('footer-live-e2e-badge');
 		this.liveE2EBadgeImage = this.liveE2EBadge.getByRole('img', { name: 'Live E2E status' });

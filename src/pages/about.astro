@@ -11,7 +11,7 @@ import Layout from '../layouts/Layout.astro';
 			<div class="bio-column">
 				<article class="bio-card" data-testid="about-bio-card">
           <p>
-            I’m a Senior Test Automation Engineer, SDTE with 10+ years of experience
+            I’m a Senior Test Automation Engineer (SDET) with 10+ years of experience
             driving functional, integration, and performance quality across
             cloud platforms, distributed microservices, and regulated enterprise
             systems. Working primarily with Playwright, .NET (C#), Python, and
@@ -118,6 +118,35 @@ import Layout from '../layouts/Layout.astro';
 				</section>
 			</aside>
 		</div>
+
+		<section class="impact-section" aria-labelledby="impact-heading">
+			<div class="bio-card impact-card">
+				<h2 id="impact-heading">Selected Impact</h2>
+				<ul class="impact-list">
+					<li>
+						<strong>Playwright migration architecture:</strong> Designed a bridge-pattern migration
+						framework from legacy Selenium to .NET Playwright, allowing multiple product teams to adopt
+						Playwright incrementally and write new UI tests without stalling active delivery.
+					</li>
+					<li>
+						<strong>Cross-team delivery &amp; quality leadership:</strong> Coordinated end-to-end testing
+						and senior stakeholder reporting across three engineering teams for a complex rebates
+						application, while establishing release readiness checklists and leading Quality Community
+						sessions.
+					</li>
+					<li>
+						<strong>API &amp; CI/CD automation from scratch:</strong> Built greenfield C# (RestSharp/SpecFlow)
+						API test suites and Azure DevOps integration and performance testing pipelines across
+						regulated US healthcare finance systems, catching defects earlier in the delivery cycle.
+					</li>
+					<li>
+						<strong>Full-stack &amp; hardware-to-cloud testing:</strong> Tested systems ranging from
+						cloud-based financial reimbursement platforms to multi-OS video streaming and on-premises
+						site acceptance testing of body-worn camera hardware and firmware.
+					</li>
+				</ul>
+			</div>
+		</section>
 	</section>
 </Layout>
 
@@ -196,6 +225,38 @@ import Layout from '../layouts/Layout.astro';
 
 	.bio-card p + p {
 		margin-top: 14px;
+	}
+
+	.impact-section {
+		margin-top: 24px;
+	}
+
+	.impact-card {
+		padding: 24px 28px;
+	}
+
+	.impact-card h2 {
+		margin: 0 0 14px;
+		color: var(--text-primary);
+		font-size: 1.25rem;
+		letter-spacing: -0.02em;
+	}
+
+	.impact-list {
+		display: grid;
+		gap: 10px;
+		margin: 0;
+		padding-left: 1.25rem;
+	}
+
+	.impact-list li {
+		color: var(--text-body);
+		font-size: 0.95rem;
+		line-height: 1.65;
+	}
+
+	.impact-list strong {
+		color: var(--text-primary);
 	}
 
 	.glance-card {

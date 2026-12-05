@@ -44,6 +44,33 @@ Then('the Quality page exposes its status badges and engineering sections', asyn
 	await expect(qualityPage.monitoringHeading).toBeVisible();
 	await expect(qualityPage.guardrailsHeading).toBeVisible();
 	await expect(qualityPage.inspectCodeHeading).toBeVisible();
+	await expect(qualityPage.sectionJumpLinks).toHaveText([
+		'01 Verification',
+		'02 Delivery',
+		'03 Responsible Automation',
+		'04 Transparency',
+	]);
+	await expect(qualityPage.sectionJumpLinks.nth(0)).toHaveAttribute('href', '#verification');
+	await expect(qualityPage.sectionJumpLinks.nth(1)).toHaveAttribute('href', '#delivery');
+	await expect(qualityPage.sectionJumpLinks.nth(2)).toHaveAttribute(
+		'href',
+		'#responsible-automation',
+	);
+	await expect(qualityPage.sectionJumpLinks.nth(3)).toHaveAttribute('href', '#transparency');
+	await expect(qualityPage.verificationSection).toBeVisible();
+	await expect(qualityPage.verificationSection).toHaveAttribute('id', 'verification');
+	await expect(qualityPage.deliverySection).toBeVisible();
+	await expect(qualityPage.deliverySection).toHaveAttribute('id', 'delivery');
+	await expect(qualityPage.guardrailsSection).toBeVisible();
+	await expect(qualityPage.guardrailsSection).toHaveAttribute('id', 'responsible-automation');
+	await expect(qualityPage.transparencySection).toBeVisible();
+	await expect(qualityPage.transparencySection).toHaveAttribute('id', 'transparency');
+	await expect(qualityPage.deliveryBoundary).toContainText(
+		'CI and release gates are deterministic: Vitest, Playwright BDD, RestSharp/Reqnroll, and k6 must pass',
+	);
+	await expect(qualityPage.guardrailsBoundary).toContainText(
+		'Only deterministic Vitest, Playwright BDD, RestSharp/Reqnroll, and k6 suites gate releases',
+	);
 	await expect(qualityPage.performancePipelineCard).toContainText('Performance testing (k6)');
 	await expect(qualityPage.performanceRunsLink).toHaveAttribute(
 		'href',

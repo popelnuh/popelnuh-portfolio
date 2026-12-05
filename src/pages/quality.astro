@@ -119,7 +119,18 @@ import Layout from '../layouts/Layout.astro';
 			</a>
 		</section>
 
-		<section class="quality-section" aria-labelledby="pyramid-heading">
+		<nav class="section-jump-nav" aria-label="Quality sections">
+			<a href="#verification">01 Verification</a>
+			<a href="#delivery">02 Delivery</a>
+			<a href="#responsible-automation">03 Responsible Automation</a>
+			<a href="#transparency">04 Transparency</a>
+		</nav>
+
+		<section
+			class="quality-section"
+			id="verification"
+			aria-labelledby="pyramid-heading"
+		>
 			<div class="section-heading">
 				<p class="eyebrow">01 / VERIFICATION</p>
 				<h2 id="pyramid-heading">The Test Pyramid</h2>
@@ -155,11 +166,16 @@ import Layout from '../layouts/Layout.astro';
 			</div>
 		</section>
 
-		<section class="quality-section" aria-labelledby="pipelines-heading">
+		<section class="quality-section" id="delivery" aria-labelledby="pipelines-heading">
 			<div class="section-heading">
 				<p class="eyebrow">02 / DELIVERY</p>
 				<h2 id="pipelines-heading">CI/CD &amp; Synthetic Monitoring</h2>
 			</div>
+			<p class="section-summary" data-testid="quality-delivery-boundary">
+				CI and release gates are deterministic: Vitest, Playwright BDD, RestSharp/Reqnroll, and k6
+				must pass; AI failure triage and Playwright MCP/CLI remain strictly read-only for diagnosis
+				and local exploratory testing.
+			</p>
 			<ol class="pipeline-list">
 				<li class="pipeline-card" data-testid="quality-unit-pipeline">
 					<h3>Pull request &amp; push quality gates</h3>
@@ -233,11 +249,20 @@ import Layout from '../layouts/Layout.astro';
 			</ol>
 		</section>
 
-		<section class="quality-section guardrails" aria-labelledby="guardrails-heading">
+		<section
+			class="quality-section guardrails"
+			id="responsible-automation"
+			aria-labelledby="guardrails-heading"
+		>
 			<div class="section-heading">
 				<p class="eyebrow">03 / RESPONSIBLE AUTOMATION</p>
 				<h2 id="guardrails-heading">AI-Assisted Engineering Guardrails</h2>
 			</div>
+			<p class="section-summary" data-testid="quality-guardrails-boundary">
+				Only deterministic Vitest, Playwright BDD, RestSharp/Reqnroll, and k6 suites gate releases;
+				AI failure triage and Playwright MCP/CLI stay strictly read-only for diagnosis and local
+				exploratory testing.
+			</p>
 			<p>
 				<code>AGENTS.md</code> defines the project's engineering boundaries: keep UI selectors and
 				browser interactions in Page Objects, use semantic locators, and assert user-visible
@@ -264,7 +289,11 @@ import Layout from '../layouts/Layout.astro';
 			</article>
 		</section>
 
-		<section class="quality-section code-section" aria-labelledby="code-heading">
+		<section
+			class="quality-section code-section"
+			id="transparency"
+			aria-labelledby="code-heading"
+		>
 			<div class="section-heading">
 				<p class="eyebrow">04 / TRANSPARENCY</p>
 				<h2 id="code-heading">Inspect the Code</h2>
@@ -331,6 +360,10 @@ import Layout from '../layouts/Layout.astro';
 	.quality-hero {
 		max-width: 780px;
 		margin-bottom: 32px;
+	}
+
+	:global(html) {
+		scroll-behavior: smooth;
 	}
 
 	.eyebrow,
@@ -431,8 +464,50 @@ import Layout from '../layouts/Layout.astro';
 		height: 17px;
 	}
 
+	.section-jump-nav {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+		margin-top: 20px;
+		padding: 10px;
+		border: 1px solid var(--border-subtle);
+		border-radius: 10px;
+		background: white;
+	}
+
+	.section-jump-nav a {
+		display: inline-flex;
+		min-height: 36px;
+		align-items: center;
+		padding: 7px 10px;
+		border-radius: 6px;
+		color: var(--accent);
+		font-size: 0.88rem;
+		font-weight: 650;
+		text-decoration: none;
+	}
+
+	.section-jump-nav a:hover {
+		background: var(--accent-soft);
+		color: var(--accent-hover);
+	}
+
+	.section-jump-nav a:focus-visible {
+		outline: 3px solid rgba(30, 41, 59, 0.28);
+		outline-offset: 2px;
+	}
+
 	.quality-section {
 		margin-top: 58px;
+		scroll-margin-top: 20px;
+	}
+
+	.section-summary {
+		max-width: 900px;
+		margin: -4px 0 18px;
+		color: var(--text-body);
+		font-size: 0.96rem;
+		line-height: 1.6;
 	}
 
 	.section-heading {
@@ -601,6 +676,10 @@ import Layout from '../layouts/Layout.astro';
 	}
 
 	@media (prefers-reduced-motion: reduce) {
+		:global(html) {
+			scroll-behavior: auto;
+		}
+
 		.report-link,
 		.code-links a {
 			transition: none;
