@@ -18,6 +18,7 @@ export class AboutPage {
 	readonly impactSection: Locator;
 	readonly impactHeading: Locator;
 	readonly impactItems: Locator;
+	readonly sandboxNote: Locator;
 	readonly footer: Locator;
 	readonly liveE2EBadge: Locator;
 	readonly liveE2EBadgeImage: Locator;
@@ -43,6 +44,10 @@ export class AboutPage {
 			exact: true,
 		});
 		this.impactItems = this.impactSection.getByRole('listitem');
+		this.sandboxNote = this.impactSection.getByText(
+			'I also treat this site as a live engineering sandbox—a place to practically learn new frameworks, CI/CD patterns, and AI-assisted workflows by shipping and maintaining them in a real pipeline, rather than just reading the docs.',
+			{ exact: true },
+		);
 		this.footer = page.getByRole('contentinfo');
 		this.liveE2EBadge = page.getByTestId('footer-live-e2e-badge');
 		this.liveE2EBadgeImage = this.liveE2EBadge.getByRole('img', { name: 'Live E2E status' });

@@ -102,6 +102,7 @@ Then('the About page shows selected impact', async ({ aboutPage }) => {
 		'API & CI/CD automation from scratch: Built greenfield C# (RestSharp/SpecFlow) API test suites and Azure DevOps integration and performance testing pipelines across regulated US healthcare finance systems, catching defects earlier in the delivery cycle.',
 		'Full-stack & hardware-to-cloud testing: Tested systems ranging from cloud-based financial reimbursement platforms to multi-OS video streaming and on-premises site acceptance testing of body-worn camera hardware and firmware.',
 	]);
+	await expect(aboutPage.sandboxNote).toBeVisible();
 });
 
 Then('the About page lists its core stack', async ({ aboutPage }) => {
