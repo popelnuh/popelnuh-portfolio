@@ -18,6 +18,10 @@ Feature: Quality engineering
     Given I open the Quality page
     Then the workflow descriptions include spaces around their links
 
+  Scenario: Explain local browser tools and reusable exploratory testing
+    Given I open the Quality page
+    Then the Quality page explains local browser tools and links the exploratory prompt
+
   Scenario: Keep the quality overview within a mobile viewport
     Given I open the Quality page
     When I view the Quality page on mobile
