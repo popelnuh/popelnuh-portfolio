@@ -59,6 +59,19 @@ import Layout from '../layouts/Layout.astro';
 					/>
 				</a>
 				<a
+					href="https://github.com/popelnuh/popelnuh-api/actions/workflows/performance-tests.yml"
+					target="_blank"
+					rel="noopener noreferrer"
+					aria-label="Performance workflow status"
+					data-testid="quality-performance-badge"
+				>
+					<img
+						src="https://img.shields.io/github/actions/workflow/status/popelnuh/popelnuh-api/performance-tests.yml?label=Performance"
+						alt="Performance status"
+						height="20"
+					/>
+				</a>
+				<a
 					href="https://github.com/popelnuh/popelnuh-portfolio/actions/workflows/scheduled-e2e.yml"
 					target="_blank"
 					rel="noopener noreferrer"
@@ -183,6 +196,20 @@ import Layout from '../layouts/Layout.astro';
 						and publishes each HTML report to GitHub Pages.
 					</p>
 				</li>
+				<li class="pipeline-card" data-testid="quality-performance-pipeline">
+					<h3>Performance testing (k6)</h3>
+					<p>
+						A Grafana k6 workflow in the .NET 10 API repository warms up the live Azure App Service
+						and runs a 5-VU load profile on push to main and on a weekly schedule—enforcing
+						automated p95 latency and error-rate (&lt;1%) SLO thresholds as CI quality gates.
+					</p>
+					<a
+						href="https://github.com/popelnuh/popelnuh-api/actions/workflows/performance-tests.yml"
+						target="_blank"
+						rel="noopener noreferrer"
+						>View performance runs →</a
+					>
+				</li>
 				<li class="pipeline-card" data-testid="quality-security-pipeline">
 					<h3>Weekly security scan</h3>
 					<p>
@@ -214,9 +241,27 @@ import Layout from '../layouts/Layout.astro';
 			<p>
 				<code>AGENTS.md</code> defines the project's engineering boundaries: keep UI selectors and
 				browser interactions in Page Objects, use semantic locators, and assert user-visible
-				outcomes. Deterministic unit contracts and end-to-end suites provide repeatable verification
-				when coding agents or Playwright CLI assist with changes.
+				outcomes.
 			</p>
+			<article class="detail-card">
+				<h3>Local Exploratory Testing with Playwright MCP</h3>
+				<p>
+					<strong>Playwright MCP</strong> (<code>@playwright/mcp</code>) is used for interactive
+					local exploratory testing and rich accessibility-tree introspection across live routes.
+					<strong> Playwright CLI</strong> (<code>@playwright/cli</code>) is used during token-conscious
+					coding sessions or when attaching directly to a paused E2E test to inspect state without
+					filling the context window. Deterministic Vitest, Playwright BDD, and RestSharp/Reqnroll
+					suites remain the repeatable CI gates.
+				</p>
+				<p>
+					<a
+						href="https://github.com/popelnuh/popelnuh-portfolio/blob/main/.github/prompts/exploratory-testing.prompt.md"
+						target="_blank"
+						rel="noopener noreferrer"
+						>See the exploratory testing prompt →</a
+					>
+				</p>
+			</article>
 		</section>
 
 		<section class="quality-section code-section" aria-labelledby="code-heading">
@@ -239,6 +284,14 @@ import Layout from '../layouts/Layout.astro';
 						target="_blank"
 						rel="noopener noreferrer"
 						data-testid="quality-code-config">playwright.config.ts</a
+					>
+				</li>
+				<li>
+					<a
+						href="https://github.com/popelnuh/popelnuh-portfolio/tree/main/.github/prompts"
+						target="_blank"
+						rel="noopener noreferrer"
+						data-testid="quality-code-prompts">.github/prompts/</a
 					>
 				</li>
 				<li>
@@ -367,7 +420,8 @@ import Layout from '../layouts/Layout.astro';
 
 	.report-link:focus-visible,
 	.code-links a:focus-visible,
-	.pipeline-card a:focus-visible {
+	.pipeline-card a:focus-visible,
+	.detail-card a:focus-visible {
 		outline: 3px solid rgba(30, 41, 59, 0.28);
 		outline-offset: 3px;
 	}
@@ -470,7 +524,19 @@ import Layout from '../layouts/Layout.astro';
 		text-underline-offset: 2px;
 	}
 
+	.detail-card a {
+		color: var(--accent);
+		font-weight: 650;
+		text-decoration-color: var(--border-subtle);
+		text-underline-offset: 2px;
+	}
+
 	.pipeline-card a:hover {
+		color: var(--accent-hover);
+		text-decoration-color: currentColor;
+	}
+
+	.detail-card a:hover {
 		color: var(--accent-hover);
 		text-decoration-color: currentColor;
 	}

@@ -131,6 +131,21 @@ const currentPathname = Astro.url.pathname.replace(/\/+$/, '') || '/';
 					</a>
 					<a
 						class="actions-badge"
+						href="https://github.com/popelnuh/popelnuh-api/actions/workflows/performance-tests.yml"
+						target="_blank"
+						rel="noopener noreferrer"
+						aria-label="Performance workflow status"
+						data-track="footer-performance-badge"
+						data-testid="footer-performance-badge"
+					>
+						<img
+							src="https://img.shields.io/github/actions/workflow/status/popelnuh/popelnuh-api/performance-tests.yml?label=Performance"
+							alt="Performance status"
+							height="20"
+						/>
+					</a>
+					<a
+						class="actions-badge"
 						href="https://github.com/popelnuh/popelnuh-portfolio/actions/workflows/scheduled-e2e.yml"
 						target="_blank"
 						rel="noopener noreferrer"
