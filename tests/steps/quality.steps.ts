@@ -22,7 +22,7 @@ When('I view the Quality page on mobile', async ({ qualityPage }) => {
 });
 
 Then('the Quality page exposes its status badges and engineering sections', async ({ qualityPage }) => {
-	await expect(qualityPage.statusBadges).toHaveCount(5);
+	await expect(qualityPage.statusBadges).toHaveCount(6);
 	await expect(qualityPage.apiTestsBadge).toHaveAttribute(
 		'href',
 		'https://github.com/popelnuh/popelnuh-api/actions/workflows/api-tests.yml',
@@ -30,10 +30,27 @@ Then('the Quality page exposes its status badges and engineering sections', asyn
 	await expect(qualityPage.apiTestsBadge).toHaveAttribute('target', '_blank');
 	await expect(qualityPage.apiTestsBadge).toHaveAttribute('rel', 'noopener noreferrer');
 	await expect(qualityPage.apiTestsBadge.getByRole('img')).toHaveAttribute('alt', 'API Tests');
+	await expect(qualityPage.performanceBadge).toHaveAttribute(
+		'href',
+		'https://github.com/popelnuh/popelnuh-api/actions/workflows/performance-tests.yml',
+	);
+	await expect(qualityPage.performanceBadge).toHaveAttribute('target', '_blank');
+	await expect(qualityPage.performanceBadge).toHaveAttribute('rel', 'noopener noreferrer');
+	await expect(qualityPage.performanceBadge.getByRole('img')).toHaveAttribute(
+		'alt',
+		'Performance status',
+	);
 	await expect(qualityPage.testPyramidHeading).toBeVisible();
 	await expect(qualityPage.monitoringHeading).toBeVisible();
 	await expect(qualityPage.guardrailsHeading).toBeVisible();
 	await expect(qualityPage.inspectCodeHeading).toBeVisible();
+	await expect(qualityPage.performancePipelineCard).toContainText('Performance testing (k6)');
+	await expect(qualityPage.performanceRunsLink).toHaveAttribute(
+		'href',
+		'https://github.com/popelnuh/popelnuh-api/actions/workflows/performance-tests.yml',
+	);
+	await expect(qualityPage.performanceRunsLink).toHaveAttribute('target', '_blank');
+	await expect(qualityPage.performanceRunsLink).toHaveAttribute('rel', 'noopener noreferrer');
 	expect(qualityPage.getErrors()).toEqual([]);
 });
 
@@ -56,8 +73,33 @@ Then('the workflow descriptions include spaces around their links', async ({ qua
 	await expect(qualityPage.securityPipelineCard).toContainText(
 		'The Security Scan workflow runs npm audit and OWASP ZAP Baseline DAST',
 	);
+	await expect(qualityPage.performancePipelineCard).toContainText(
+		'A Grafana k6 workflow in the .NET 10 API repository warms up the live Azure App Service',
+	);
 	expect(qualityPage.getErrors()).toEqual([]);
 });
+
+Then(
+	'the Quality page explains local browser tools and links the exploratory prompt',
+	async ({ qualityPage }) => {
+		await expect(qualityPage.exploratoryTestingCard).toContainText(
+			'Playwright MCP (@playwright/mcp) is used for interactive local exploratory testing',
+		);
+		await expect(qualityPage.exploratoryTestingCard).toContainText(
+			'Playwright CLI (@playwright/cli) is used during token-conscious coding sessions',
+		);
+		await expect(qualityPage.exploratoryTestingCard).toContainText(
+			'Deterministic Vitest, Playwright BDD, and RestSharp/Reqnroll suites remain the repeatable CI gates.',
+		);
+		await expect(qualityPage.exploratoryPromptLink).toHaveAttribute(
+			'href',
+			'https://github.com/popelnuh/popelnuh-portfolio/blob/main/.github/prompts/exploratory-testing.prompt.md',
+		);
+		await expect(qualityPage.exploratoryPromptLink).toHaveAttribute('target', '_blank');
+		await expect(qualityPage.exploratoryPromptLink).toHaveAttribute('rel', 'noopener noreferrer');
+		expect(qualityPage.getErrors()).toEqual([]);
+	},
+);
 
 Then(
 	'the Quality page shows its live report and code links without browser errors',
@@ -71,7 +113,7 @@ Then(
 		);
 		await expect(qualityPage.reportLink).toHaveAttribute('target', '_blank');
 		await expect(qualityPage.reportLink).toHaveAttribute('rel', 'noopener noreferrer');
-		await expect(qualityPage.codeLinks.getByRole('link')).toHaveCount(5);
+		await expect(qualityPage.codeLinks.getByRole('link')).toHaveCount(6);
 		await expect(qualityPage.agentsLink).toHaveAttribute(
 			'href',
 			'https://github.com/popelnuh/popelnuh-portfolio/blob/main/AGENTS.md',
@@ -79,6 +121,10 @@ Then(
 		await expect(qualityPage.playwrightConfigLink).toHaveAttribute(
 			'href',
 			'https://github.com/popelnuh/popelnuh-portfolio/blob/main/playwright.config.ts',
+		);
+		await expect(qualityPage.promptsLink).toHaveAttribute(
+			'href',
+			'https://github.com/popelnuh/popelnuh-portfolio/tree/main/.github/prompts',
 		);
 		await expect(qualityPage.featuresLink).toHaveAttribute(
 			'href',
