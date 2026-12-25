@@ -1,22 +1,25 @@
+---
+import MapSectionHeader from './MapSectionHeader.astro';
+---
+
 <section
 	id="uk-alphabet-settlements"
-	class="alphabet-map"
+	class="alphabet-map map-section"
 	aria-labelledby="alphabet-map-heading"
 >
-	<header class="page-heading">
-		<p class="eyebrow">United Kingdom · Random settlements</p>
-		<h2 id="alphabet-map-heading">UK A–Z Random Settlements</h2>
-		<p class="intro">
-			Explore one randomly selected city, town, or village for each available letter. Generate a
-			new set whenever you like.
-		</p>
-	</header>
+	<MapSectionHeader
+		eyebrow="United Kingdom · Random settlements"
+		title="UK A–Z Random Settlements"
+		description="Explore one randomly selected city, town, or village for each available letter. Generate a new set whenever you like."
+		headingId="alphabet-map-heading"
+	/>
 
 	<div class="map-tools">
 		<button
 			class="generate-button"
 			type="button"
 			data-testid="uk-alphabet-generate"
+			data-umami-event="generate-uk-az"
 		>
 			Generate Random UK A–Z
 		</button>
@@ -44,6 +47,7 @@
 <script>
 	import * as L from 'leaflet';
 	import 'leaflet/dist/leaflet.css';
+	import { trackUmamiEvent } from '../lib/analytics';
 	import type { CountryBoundaries, CountryBoundaryProperties } from '../lib/mapTypes';
 
 	interface SettlementProperties {
@@ -138,6 +142,11 @@
 		const markerHeight = 38;
 		const markerAnchorY = 32;
 		const markerGap = 4;
+		const attributionControl = map.attributionControl.getContainer();
+		if (!attributionControl) {
+			throw new Error('The map attribution control is unavailable during marker layout.');
+		}
+		const attributionHeight = attributionControl.offsetHeight;
 
 		for (const entry of markers) {
 			const origin = map.latLngToContainerPoint(entry.location);
@@ -152,9 +161,10 @@
 				candidate.x >= markerWidth / 2 &&
 				candidate.x <= width - markerWidth / 2 &&
 				candidate.y >= markerAnchorY &&
-				candidate.y <= height - (markerHeight - markerAnchorY);
+				candidate.y <=
+					height - attributionHeight - (markerHeight - markerAnchorY) - markerGap;
 
-			if (overlaps(origin)) {
+			if (overlaps(origin) || !isVisible(origin)) {
 				let foundPosition = false;
 				for (let radius = markerWidth + markerGap; radius <= 240 && !foundPosition; radius += 12) {
 					for (let step = 0; step < 24; step += 1) {
@@ -188,6 +198,7 @@
 
 	map.on('zoomend', () => layoutMarkers(activeMarkers));
 	map.on('resize', () => layoutMarkers(activeMarkers));
+	window.addEventListener('resize', () => map.invalidateSize({ animate: false }));
 
 	const isRecord = (value: unknown): value is Record<string, unknown> =>
 		typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -316,6 +327,12 @@
 				marker.on('add', () => {
 					marker.getElement()?.setAttribute('data-testid', 'uk-settlement-marker');
 				});
+				marker.on('click', () =>
+					trackUmamiEvent('select-uk-settlement', {
+						letter: properties.letter,
+						country: properties.country,
+					}),
+				);
 				marker.on('popupopen', (event: L.PopupEvent) => {
 					event.popup.getElement()?.setAttribute('data-testid', 'uk-settlement-popup');
 				});
@@ -325,7 +342,7 @@
 
 			activeMarkers = markers;
 			if (bounds.isValid()) {
-				map.fitBounds(bounds, { padding: [48, 48], maxZoom: 8 });
+				map.fitBounds(bounds, { padding: [48, 48], maxZoom: 8, animate: false });
 				layoutMarkers(markers);
 			}
 
@@ -355,41 +372,6 @@
 </script>
 
 <style>
-	.alphabet-map {
-		margin-bottom: 56px;
-		padding-bottom: 32px;
-		border-bottom: 1px solid var(--border-subtle);
-		scroll-margin-top: 6rem;
-	}
-
-	.page-heading {
-		margin-bottom: 24px;
-	}
-
-	.eyebrow {
-		margin: 0 0 7px;
-		color: var(--accent-muted);
-		font-size: 0.8rem;
-		font-weight: 750;
-		letter-spacing: 0.12em;
-		text-transform: uppercase;
-	}
-
-	h2 {
-		margin: 0;
-		color: var(--text-primary);
-		font-size: clamp(1.35rem, 3vw, 1.75rem);
-		letter-spacing: -0.03em;
-	}
-
-	.intro {
-		max-width: 650px;
-		margin: 12px 0 0;
-		color: var(--text-body);
-		font-size: 1.02rem;
-		line-height: 1.6;
-	}
-
 	.map-tools {
 		display: flex;
 		flex-wrap: wrap;

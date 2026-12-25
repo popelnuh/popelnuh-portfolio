@@ -2,6 +2,7 @@
 import Layout from '../layouts/Layout.astro';
 import HeyerdahlMap from '../components/HeyerdahlMap.astro';
 import LeafletMap from '../components/LeafletMap.astro';
+import MapSectionHeader from '../components/MapSectionHeader.astro';
 import UkAlphabetMap from '../components/UkAlphabetMap.astro';
 import WorldTravelMap from '../components/WorldTravelMap.astro';
 import { mapStrategies } from '../lib/mapStrategies';
@@ -69,12 +70,17 @@ import { mapStrategies } from '../lib/mapStrategies';
 				<UkAlphabetMap />
 				<section
 					id="european-education-insights"
+					class="map-section"
 					aria-labelledby="european-education-insights-heading"
 				>
-			<h2 id="european-education-insights-heading" class="section-title">
-				European Children Education Insights
-			</h2>
-			<div class="map-switcher" role="tablist" aria-label="Map datasets">
+					<MapSectionHeader
+						eyebrow="Europe · Education Insights"
+						title="European Children Education Insights"
+						description="Compare childcare costs, school policies, and other education indicators across Europe."
+						headingId="european-education-insights-heading"
+						metadata="7 indicators"
+					/>
+					<div class="map-switcher" role="tablist" aria-label="Map datasets">
 				<button
 					id="childcare-tab"
 					class="map-tab active"
@@ -180,65 +186,85 @@ import { mapStrategies } from '../lib/mapStrategies';
 				>
 					Religion in Schools
 				</button>
-			</div>
-
-			<div id="map-panel" role="tabpanel" aria-labelledby="childcare-tab">
-				<h2 id="metric-title">{mapStrategies.childcare.title}</h2>
-				<ul class="legend" id="metric-legend" aria-label={mapStrategies.childcare.legendLabel}>
-					{
-						mapStrategies.childcare.legendIntervals.map((item) => (
-							<li>
-								<span
-									class="swatch"
-									style={`background-color: ${item.color}`}
-									data-testid="map-legend-swatch"
-								></span>
-								{item.label}
-							</li>
-						))
-					}
-				</ul>
-				<LeafletMap initialStrategy="childcare" />
-
-				<div class="metadata-bar">
-					<p class="description" id="metric-description">
-						{mapStrategies.childcare.description}
-					</p>
-					<div class="source-details">
-						<p class="note">
-							Source: <a
-								id="source-link"
-								href={mapStrategies.childcare.sourceUrl}
-								data-track="map-source-link"
-								data-testid="map-source-link"
-							>
-								{mapStrategies.childcare.sourceLabel}
-							</a>.{' '}
-							<span id="source-detail">{mapStrategies.childcare.sourceDetail}</span>
-						</p>
-						<p class="note boundary-note">
-							Boundaries: <a href="https://gisco-services.ec.europa.eu/">Eurostat GISCO, 2024</a>.
-							&copy; EuroGeographics for the administrative boundaries.
-						</p>
 					</div>
-				</div>
-			</div>
-		</section>
+
+					<div id="map-panel" role="tabpanel" aria-labelledby="childcare-tab">
+						<h3 id="metric-title" class="metric-title">{mapStrategies.childcare.title}</h3>
+						<ul
+							class="legend"
+							id="metric-legend"
+							aria-label={mapStrategies.childcare.legendLabel}
+						>
+							{
+								mapStrategies.childcare.legendIntervals.map((item) => (
+									<li>
+										<span
+											class="swatch"
+											style={`background-color: ${item.color}`}
+											data-testid="map-legend-swatch"
+										></span>
+										{item.label}
+									</li>
+								))
+							}
+						</ul>
+						<LeafletMap initialStrategy="childcare" />
+
+						<div class="metadata-bar">
+							<p class="description" id="metric-description">
+								{mapStrategies.childcare.description}
+							</p>
+							<div class="source-details">
+								<p class="note">
+									Source: <a
+										id="source-link"
+										href={mapStrategies.childcare.sourceUrl}
+										data-track="map-source-link"
+										data-testid="map-source-link"
+									>
+										{mapStrategies.childcare.sourceLabel}
+									</a>.{' '}
+									<span id="source-detail">{mapStrategies.childcare.sourceDetail}</span>
+								</p>
+								<p class="note boundary-note">
+									Boundaries: <a href="https://gisco-services.ec.europa.eu/">
+										Eurostat GISCO, 2024
+									</a>. &copy; EuroGeographics for the administrative boundaries.
+								</p>
+							</div>
+						</div>
+					</div>
+				</section>
 
 		<WorldTravelMap />
 
 		<section
 			id="heyerdahl-journeys"
+			class="map-section"
 			aria-labelledby="heyerdahl-journeys-heading"
 		>
-			<h2 id="heyerdahl-journeys-heading" class="section-title">
-				Thor Heyerdahl's Maritime Expeditions
-			</h2>
-			<HeyerdahlMap />
+			<MapSectionHeader
+				eyebrow="Maritime Expeditions"
+				title="Thor Heyerdahl's Maritime Expeditions"
+				description="Trace the Kon-Tiki, Ra I, Ra II, and Tigris voyages across the oceans."
+				headingId="heyerdahl-journeys-heading"
+				metadata="4 expeditions"
+			/>
+			<HeyerdahlMap showHeader={false} />
 		</section>
 
-		<section id="renewable-energy" aria-labelledby="renewable-energy-heading">
-			<h2 id="renewable-energy-heading" class="section-title">Renewable Energy</h2>
+		<section
+			id="renewable-energy"
+			class="map-section"
+			aria-labelledby="renewable-energy-heading"
+		>
+			<MapSectionHeader
+				eyebrow="Europe · Renewable Energy"
+				title="Renewable Energy"
+				description="Compare European renewable-energy shares using 2024 data."
+				headingId="renewable-energy-heading"
+				metadata="2024 data"
+			/>
 			<ul
 				class="legend"
 				id="renewable-energy-legend"
@@ -569,25 +595,21 @@ import { mapStrategies } from '../lib/mapStrategies';
 		outline-offset: 3px;
 	}
 
-	#european-education-insights,
-	#heyerdahl-journeys,
-	#renewable-energy,
-	:global(#world-travel-map) {
+	:global(.maps-content > .map-section) {
 		scroll-margin-top: 6rem;
 	}
 
-	.section-title {
-		margin: 0 0 14px;
-		color: var(--text-primary);
-		font-size: 1.05rem;
-		letter-spacing: -0.02em;
+	:global(.maps-content > .map-section:not(:first-of-type)) {
+		margin-top: 40px;
+		padding-top: 36px;
+		border-top: 1px solid var(--border-subtle);
 	}
 
 	.map-switcher {
 		display: flex;
 		flex-wrap: wrap;
 		gap: 8px;
-		margin: 28px 0 24px;
+		margin: 0 0 22px;
 	}
 
 	.map-tab {
@@ -618,11 +640,13 @@ import { mapStrategies } from '../lib/mapStrategies';
 		outline-offset: 2px;
 	}
 
-	h2 {
-		margin: 0;
+	.metric-title {
+		margin: 0 0 12px;
 		color: var(--text-primary);
-		font-size: clamp(1.35rem, 3vw, 1.75rem);
-		letter-spacing: -0.03em;
+		font-size: 1.12rem;
+		font-weight: 700;
+		letter-spacing: -0.02em;
+		line-height: 1.35;
 	}
 
 	.description {

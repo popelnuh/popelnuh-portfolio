@@ -84,6 +84,24 @@ export class UkAlphabetMapPage {
 		});
 	}
 
+	async hasMarkersOverlappingAttribution(): Promise<boolean> {
+		const attributionBounds = await this.osAttribution.boundingBox();
+		if (!attributionBounds) throw new Error('The map attribution is not visible.');
+
+		return this.markers.evaluateAll((markers, attribution) =>
+			markers.some((marker) => {
+				const bounds = marker.getBoundingClientRect();
+				return (
+					bounds.left < attribution.x + attribution.width &&
+					bounds.right > attribution.x &&
+					bounds.top < attribution.y + attribution.height &&
+					bounds.bottom > attribution.y
+				);
+			}),
+			attributionBounds,
+		);
+	}
+
 	getMarkerCountBeforeReroll(): number {
 		return this.markerCountBeforeReroll;
 	}

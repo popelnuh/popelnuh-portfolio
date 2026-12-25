@@ -27,6 +27,10 @@ When('I follow the UK A–Z map contents link', async ({ mapsPage }) => {
 Then('the UK settlements map is ready without loading data', async ({ ukAlphabetMapPage }) => {
 	await expect(ukAlphabetMapPage.heading).toBeVisible();
 	await expect(ukAlphabetMapPage.generateButton).toBeEnabled();
+	await expect(ukAlphabetMapPage.generateButton).toHaveAttribute(
+		'data-umami-event',
+		'generate-uk-az',
+	);
 	await expect(ukAlphabetMapPage.status).toHaveText(
 		'Generate a random settlement for each available letter.',
 	);
@@ -82,6 +86,7 @@ Then('the mobile UK map layout fits without horizontal overflow', async ({ ukAlp
 	await expect(ukAlphabetMapPage.map).toBeVisible();
 	expect(await ukAlphabetMapPage.hasHorizontalOverflow()).toBe(false);
 	expect(await ukAlphabetMapPage.hasOverlappingMarkers()).toBe(false);
+	expect(await ukAlphabetMapPage.hasMarkersOverlappingAttribution()).toBe(false);
 });
 
 Then('the Maps URL includes dataset {string}', async ({ mapsPage }, datasetKey) => {

@@ -1,12 +1,27 @@
-<section class="journey-panel" data-testid="heyerdahl-map-shell" aria-labelledby="journey-map-heading">
-	<header class="map-header">
-		<div>
-			<p class="eyebrow">MARITIME EXPEDITIONS</p>
-			<h2 id="journey-map-heading">Routes Across the Oceans</h2>
-		</div>
-		<p class="map-intro">Select an expedition to focus on its route.</p>
-	</header>
+---
+interface Props {
+	showHeader?: boolean;
+}
 
+const { showHeader = true } = Astro.props;
+---
+
+<section
+	class:list={['journey-panel', { 'journey-panel--compact': !showHeader }]}
+	data-testid="heyerdahl-map-shell"
+	aria-labelledby={showHeader ? 'journey-map-heading' : undefined}
+>
+	{
+		showHeader && (
+			<header class="map-header">
+				<div>
+					<p class="eyebrow">MARITIME EXPEDITIONS</p>
+					<h2 id="journey-map-heading">Routes Across the Oceans</h2>
+				</div>
+				<p class="map-intro">Select an expedition to focus on its route.</p>
+			</header>
+		)
+	}
 	<div class="expedition-filters" role="group" aria-label="Filter expeditions">
 		<button
 			type="button"
@@ -261,6 +276,10 @@
 		box-shadow: 0 12px 30px rgb(15 23 42 / 6%);
 	}
 
+	.journey-panel--compact {
+		margin: 0;
+	}
+
 	.map-header {
 		display: flex;
 		flex-wrap: wrap;
@@ -401,6 +420,10 @@
 		.journey-panel {
 			margin: 24px -8px;
 			padding: 12px;
+		}
+
+		.journey-panel--compact {
+			margin: 0 -8px;
 		}
 
 		.journey-map {
