@@ -428,6 +428,11 @@ for (const screenshot of screenshots) {
 	});
 }
 
+content.push({
+	type: 'text',
+	text: `Formatting requirements: Return the complete report using the required sections and checklist table. End with exactly one <details><summary>Per-Route Visual Observations</summary> block followed by </details>. Include one single-line bullet for each route: ${routes.join(', ')}. Do not omit or truncate the closing tag.`,
+});
+
 const apiKey = process.env.GEMINI_API_KEY;
 if (!apiKey) {
 	recordStep('Gemini Vision request skipped', { reason: 'GEMINI_API_KEY is not configured' });
@@ -442,7 +447,7 @@ const requestPayload = JSON.stringify({
 		{ role: 'user', content },
 	],
 	temperature: 0.2,
-	max_tokens: 2500,
+	max_tokens: 5000,
 });
 const payloadSizeKb = Number((Buffer.byteLength(requestPayload, 'utf8') / 1024).toFixed(2));
 recordStep('Gemini Vision request started', {
@@ -502,6 +507,7 @@ recordStep('Gemini Vision request completed', {
 	httpStatus: geminiApiDetails.httpStatus,
 	latencyMs,
 	totalTokens: geminiApiDetails.totalTokens,
+	finishReason: geminiApiDetails.finishReason,
 });
 await writeDiagnostics();
 if (requestError) {
@@ -543,7 +549,7 @@ const perRouteDetailsPattern =
 const perRouteDetails = report.match(perRouteDetailsPattern);
 if (!perRouteDetails) {
 	throw new Error(
-		'Gemini report is missing a complete Per-Route Visual Observations details block.',
+		`Gemini report is missing a complete Per-Route Visual Observations details block (finish reason: ${geminiApiDetails.finishReason}).`,
 	);
 }
 const normalizedReport = report.replace(
