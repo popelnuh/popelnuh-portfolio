@@ -1,0 +1,118 @@
+name: Visual Explorer
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 8 * * 1'
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  explore:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v5
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Explore portfolio pages
+        id: explore
+        continue-on-error: true
+        env:
+          SITE_URL: https://www.popelnuh.com
+          ROUTES: '["/","/about/","/maps/","/quality/","/blog/","/blog/thor-heyerdahl-journeys/","/blog/european-school-differences/"]'
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: node scripts/visual-explorer.mjs
+
+      - name: Upload visual QA artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: visual-qa-artifacts
+          path: |
+            visual-qa-artifacts/
+            visual-qa-report.md
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Append report to workflow summary
+        id: report
+        if: always()
+        shell: bash
+        run: |
+          if [[ -f visual-qa-report.md ]]; then
+            cat visual-qa-report.md >> "$GITHUB_STEP_SUMMARY"
+            if grep -qF 'STATUS: ISSUES_FOUND' visual-qa-report.md; then
+              echo "has_issues=true" >> "$GITHUB_OUTPUT"
+            else
+              echo "has_issues=false" >> "$GITHUB_OUTPUT"
+            fi
+          else
+            {
+              echo "## Visual QA Report"
+              echo
+              echo "No report was generated. The explorer step outcome was: ${{ steps.explore.outcome }}."
+            } >> "$GITHUB_STEP_SUMMARY"
+            echo "has_issues=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Create or update visual QA issue
+        if: steps.report.outputs.has_issues == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          SITE_URL: https://www.popelnuh.com
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          gh label create visual-qa \
+            --repo "$REPOSITORY" \
+            --description "Automated visual QA findings" \
+            --color "D93F0B" \
+            --force
+
+          issue_title="[Visual QA] Portfolio visual review"
+          issue_body="$RUNNER_TEMP/visual-qa-issue.md"
+          {
+            printf 'Visual QA found issues for **%s**.\n\n' "$SITE_URL"
+            printf '**Actions run:** [View run](%s)\n\n' "$RUN_URL"
+            cat visual-qa-report.md
+          } > "$issue_body"
+
+          issue_number="$(gh issue list \
+            --repo "$REPOSITORY" \
+            --state open \
+            --label visual-qa \
+            --limit 1 \
+            --json number \
+            --jq '.[0].number // empty')"
+
+          if [[ -n "$issue_number" ]]; then
+            gh issue edit "$issue_number" \
+              --repo "$REPOSITORY" \
+              --title "$issue_title" \
+              --body-file "$issue_body"
+            echo "Updated visual QA issue #$issue_number."
+          else
+            gh issue create \
+              --repo "$REPOSITORY" \
+              --title "$issue_title" \
+              --label visual-qa \
+              --body-file "$issue_body"
+          fi
