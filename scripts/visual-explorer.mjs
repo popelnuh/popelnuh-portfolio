@@ -528,7 +528,6 @@ const requiredAnalysisSections = [
 	'### Summary',
 	'### Audit Checklist',
 	'### Findings',
-	'<details><summary>Per-Route Visual Observations</summary>',
 ];
 for (const section of requiredAnalysisSections) {
 	if (!report.includes(section)) {
@@ -539,8 +538,21 @@ if (!/\|\s*Area\s*\|\s*Status\s*\|\s*Notes\s*\|/.test(report)) {
 	throw new Error('Gemini report is missing the required Audit Checklist table.');
 }
 
-const status = report.match(/^STATUS: (?:PASS|ISSUES_FOUND)/)[0];
-const analysis = report.slice(status.length).trim();
+const perRouteDetailsPattern =
+	/<details>\s*<summary>\s*Per-Route Visual Observations\s*<\/summary>([\s\S]*?)<\/details>/i;
+const perRouteDetails = report.match(perRouteDetailsPattern);
+if (!perRouteDetails) {
+	throw new Error(
+		'Gemini report is missing a complete Per-Route Visual Observations details block.',
+	);
+}
+const normalizedReport = report.replace(
+	perRouteDetails[0],
+	`<details><summary>Per-Route Visual Observations</summary>\n${perRouteDetails[1].trim()}\n\n</details>`,
+);
+
+const status = normalizedReport.match(/^STATUS: (?:PASS|ISSUES_FOUND)/)[0];
+const analysis = normalizedReport.slice(status.length).trim();
 recordStep('Visual QA report writing started', { filename: basename(reportPath) });
 const totalRunTimeMs = Math.round(performance.now() - runStartedAt);
 const coverage = buildCoverageMarkdown(totalRunTimeMs, geminiApiDetails);

@@ -34,6 +34,8 @@ Include one row for each of: Maps & Canvases, Header & Navigation, Responsive La
 
 Describe each defect with its route, viewport, impact, and concrete fix. If none are found, state "No visual or runtime regressions detected."
 
+Start the final section with the exact adjacent tags shown below, with no line break between `<details>` and `<summary>`, and include the matching closing `</details>`.
+
 <details><summary>Per-Route Visual Observations</summary>
 
 Include one single-line bullet for every supplied route. Confirm what rendered and what was verified across both desktop and mobile for each route.
