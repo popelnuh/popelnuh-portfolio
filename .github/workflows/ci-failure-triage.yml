@@ -222,3 +222,99 @@ jobs:
               )
               print(f"Created triage issue: {issue_title}")
           PY
+
+  close_resolved:
+    if: github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - name: Close resolved triage issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          RUN_BRANCH: ${{ github.event.workflow_run.head_branch }}
+          RUN_URL: ${{ github.event.workflow_run.html_url }}
+          WORKFLOW_NAME: ${{ github.event.workflow.name }}
+        shell: bash
+        run: |
+          python3 <<'PY'
+          import html
+          import json
+          import os
+          import subprocess
+
+          repository = os.environ["REPOSITORY"]
+          workflow_name = os.environ["WORKFLOW_NAME"]
+
+          def run_gh(arguments):
+              return subprocess.run(
+                  ["gh", *arguments],
+                  capture_output=True,
+                  text=True,
+                  check=True,
+              ).stdout
+
+          run_gh(
+              [
+                  "label",
+                  "create",
+                  "ci-failure",
+                  "--repo",
+                  repository,
+                  "--description",
+                  "Automated CI failure triage",
+                  "--color",
+                  "B60205",
+                  "--force",
+              ]
+          )
+          issues = json.loads(
+              run_gh(
+                  [
+                      "issue",
+                      "list",
+                      "--repo",
+                      repository,
+                      "--state",
+                      "open",
+                      "--label",
+                      "ci-failure",
+                      "--limit",
+                      "1000",
+                      "--json",
+                      "number,title",
+                  ]
+              )
+          )
+          issue_title = f"[CI Failure] {workflow_name}"
+          existing_issue = next(
+              (issue for issue in issues if issue["title"] == issue_title),
+              None,
+          )
+
+          if existing_issue is None:
+              print(f"No open triage issue found for {workflow_name}.")
+          else:
+              safe_branch = html.escape(
+                  os.environ["RUN_BRANCH"],
+                  quote=True,
+              ).replace("`", "&#96;")
+              comment = (
+                  f"Automatically closing this issue because **{workflow_name}** "
+                  f"passed on branch <code>{safe_branch}</code>.\n\n"
+                  f"Passing run: [View successful run]({os.environ['RUN_URL']})"
+              )
+              run_gh(
+                  [
+                      "issue",
+                      "close",
+                      str(existing_issue["number"]),
+                      "--repo",
+                      repository,
+                      "--comment",
+                      comment,
+                  ]
+              )
+              print(f"Closed resolved triage issue #{existing_issue['number']}.")
+          PY
