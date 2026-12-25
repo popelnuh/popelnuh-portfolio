@@ -27,7 +27,7 @@ describe('Azure Static Web Apps configuration', () => {
 			"script-src 'self' 'unsafe-inline' https://cloud.umami.is",
 			"style-src 'self' 'unsafe-inline'",
 			"img-src 'self' data: https://img.shields.io",
-			"connect-src 'self' https://cloud.umami.is",
+			"connect-src 'self' https://popelnuh-api-bdecc4adc4cbgscf.ukwest-01.azurewebsites.net https://gateway.umami.is https://cloud.umami.is",
 			"frame-ancestors 'none'",
 			"base-uri 'self'",
 			"form-action 'self'",
@@ -35,7 +35,7 @@ describe('Azure Static Web Apps configuration', () => {
 			expect(policy).toContain(directive);
 		}
 		expect(policy.split(';').map((directive) => directive.trim())).toContain(
-			"connect-src 'self' https://cloud.umami.is",
+			"connect-src 'self' https://popelnuh-api-bdecc4adc4cbgscf.ukwest-01.azurewebsites.net https://gateway.umami.is https://cloud.umami.is",
 		);
 	});
 
