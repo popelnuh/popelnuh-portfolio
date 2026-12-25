@@ -301,7 +301,7 @@ export class MapsPage {
 			exact: true,
 		});
 		this.worldMapHeading = page.getByRole('heading', {
-			name: 'Countries Visited',
+			name: 'World Travel Map',
 			exact: true,
 		});
 		this.worldCountryCount = page.getByText('38 countries', { exact: true });

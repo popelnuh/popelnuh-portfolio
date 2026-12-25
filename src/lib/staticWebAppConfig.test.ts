@@ -24,10 +24,10 @@ describe('Azure Static Web Apps configuration', () => {
 		expect(policy).toBeDefined();
 		for (const directive of [
 			"default-src 'self'",
-			"script-src 'self' 'unsafe-inline'",
+			"script-src 'self' 'unsafe-inline' https://cloud.umami.is",
 			"style-src 'self' 'unsafe-inline'",
 			"img-src 'self' data: https://img.shields.io",
-			"connect-src 'self'",
+			"connect-src 'self' https://cloud.umami.is",
 			"frame-ancestors 'none'",
 			"base-uri 'self'",
 			"form-action 'self'",
@@ -35,7 +35,7 @@ describe('Azure Static Web Apps configuration', () => {
 			expect(policy).toContain(directive);
 		}
 		expect(policy.split(';').map((directive) => directive.trim())).toContain(
-			"connect-src 'self'",
+			"connect-src 'self' https://cloud.umami.is",
 		);
 	});
 

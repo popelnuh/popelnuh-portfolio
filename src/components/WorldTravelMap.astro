@@ -1,15 +1,19 @@
-<section id="world-travel-map" class="world-travel-map" aria-labelledby="world-map-heading">
-	<div class="section-heading">
-		<div>
-			<p class="eyebrow">Travel</p>
-			<h2 id="world-map-heading">Countries Visited</h2>
-		</div>
-		<p class="country-count" aria-label="38 countries visited">38 countries</p>
-	</div>
-	<p class="map-note">
-		Explore the countries visited. Vatican City is shown as a pin because microstates are omitted
-		from the Natural Earth 1:110m polygons.
-	</p>
+---
+import MapSectionHeader from './MapSectionHeader.astro';
+---
+
+<section
+	id="world-travel-map"
+	class="world-travel-map map-section"
+	aria-labelledby="world-map-heading"
+>
+	<MapSectionHeader
+		eyebrow="Global · Travel"
+		title="World Travel Map"
+		description="Explore the countries visited. Vatican City is shown as a pin because microstates are omitted from the Natural Earth 1:110m polygons."
+		headingId="world-map-heading"
+		metadata="38 countries"
+	/>
 	<div class="world-map-shell" data-testid="world-map-shell">
 		<div
 			class="world-map"
@@ -147,58 +151,6 @@
 </script>
 
 <style>
-	.world-travel-map {
-		margin-top: 56px;
-		padding-top: 32px;
-		border-top: 1px solid var(--border-subtle);
-		scroll-margin-top: 24px;
-	}
-
-	.section-heading {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		justify-content: space-between;
-		gap: 12px;
-	}
-
-	.eyebrow {
-		margin: 0 0 7px;
-		color: var(--accent-muted);
-		font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono',
-			'Courier New', monospace;
-		font-size: 0.75rem;
-		font-weight: 650;
-		letter-spacing: 0.1em;
-		text-transform: uppercase;
-	}
-
-	h2 {
-		margin: 0;
-		color: var(--text-primary);
-		font-size: clamp(1.35rem, 3vw, 1.75rem);
-		letter-spacing: -0.03em;
-	}
-
-	.country-count {
-		margin: 0;
-		padding: 6px 11px;
-		border: 1px solid var(--border-subtle);
-		border-radius: 999px;
-		background: var(--accent-soft);
-		color: var(--accent);
-		font-size: 0.84rem;
-		font-weight: 700;
-	}
-
-	.map-note {
-		max-width: 700px;
-		margin: 12px 0 16px;
-		color: var(--text-body);
-		font-size: 0.95rem;
-		line-height: 1.6;
-	}
-
 	.world-map-shell {
 		position: relative;
 		min-height: 460px;

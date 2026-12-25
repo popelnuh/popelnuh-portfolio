@@ -1,0 +1,82 @@
+---
+interface Props {
+	eyebrow: string;
+	title: string;
+	description: string;
+	headingId: string;
+	metadata?: string;
+}
+
+const { eyebrow, title, description, headingId, metadata } = Astro.props;
+---
+
+<header class="map-section-header">
+	<div class="title-row">
+		<div class="heading-copy">
+			<p class="eyebrow">{eyebrow}</p>
+			<h2 id={headingId}>{title}</h2>
+		</div>
+		{metadata && <span class="metadata-pill">{metadata}</span>}
+	</div>
+	<p class="description">{description}</p>
+</header>
+
+<style>
+	.map-section-header {
+		margin-bottom: 22px;
+	}
+
+	.title-row {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: flex-start;
+		justify-content: space-between;
+		gap: 12px 18px;
+	}
+
+	.heading-copy {
+		flex: 1 1 16rem;
+		min-width: 0;
+	}
+
+	.eyebrow {
+		margin: 0 0 7px;
+		color: var(--accent-muted);
+		font-size: 0.78rem;
+		font-weight: 750;
+		letter-spacing: 0.12em;
+		line-height: 1.25;
+		text-transform: uppercase;
+	}
+
+	h2 {
+		margin: 0;
+		color: var(--text-primary);
+		font-size: clamp(1.35rem, 3vw, 1.75rem);
+		font-weight: 700;
+		letter-spacing: -0.03em;
+		line-height: 1.2;
+	}
+
+	.metadata-pill {
+		flex: 0 0 auto;
+		margin: 1px 0 0;
+		padding: 6px 11px;
+		border: 1px solid var(--border-subtle);
+		border-radius: 999px;
+		background: var(--accent-soft);
+		color: var(--accent);
+		font-size: 0.84rem;
+		font-weight: 700;
+		line-height: 1.2;
+		white-space: nowrap;
+	}
+
+	.description {
+		max-width: 700px;
+		margin: 12px 0 0;
+		color: var(--text-body);
+		font-size: 0.98rem;
+		line-height: 1.6;
+	}
+</style>
