@@ -12,7 +12,6 @@ on:
 permissions:
   actions: read
   issues: write
-  models: read
 
 jobs:
   triage:
@@ -22,7 +21,7 @@ jobs:
       - name: Analyze failure and update issue
         env:
           GH_TOKEN: ${{ github.token }}
-          GITHUB_TOKEN: ${{ github.token }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           REPOSITORY: ${{ github.repository }}
           RUN_ID: ${{ github.event.workflow_run.id }}
           RUN_BRANCH: ${{ github.event.workflow_run.head_branch }}
@@ -88,7 +87,7 @@ jobs:
           )
           request_body = json.dumps(
               {
-                  "model": "openai/gpt-4o-mini",
+                  "model": "gemini-4-hydrogen",
                   "messages": [
                       {"role": "system", "content": system_prompt},
                       {"role": "user", "content": user_content},
@@ -98,10 +97,10 @@ jobs:
               }
           ).encode("utf-8")
           request = urllib.request.Request(
-              "https://models.github.ai/inference/chat/completions",
+              "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
               data=request_body,
               headers={
-                  "Authorization": f"Bearer {os.environ['GITHUB_TOKEN']}",
+                  "Authorization": f"Bearer {os.environ['GEMINI_API_KEY']}",
                   "Content-Type": "application/json",
               },
               method="POST",
@@ -123,11 +122,11 @@ jobs:
               TypeError,
           ) as error:
               print(
-                  f"GitHub Models request failed ({type(error).__name__}); using fallback triage.",
+                  f"Gemini request failed ({type(error).__name__}); using fallback triage.",
                   file=sys.stderr,
               )
               report = """### Root Cause
-          Automated analysis is unavailable because the GitHub Models request failed.
+          Automated analysis is unavailable because the Gemini request failed.
 
           ### Bug or Flake?
           Undetermined — the analysis service did not return a report to evaluate the failure.
