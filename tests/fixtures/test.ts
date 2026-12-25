@@ -7,6 +7,7 @@ import { MapsPage } from '../pages/MapsPage';
 import { NotFoundPage } from '../pages/NotFoundPage';
 import { QualityPage } from '../pages/QualityPage';
 import { SecurityPage } from '../pages/SecurityPage';
+import { UkAlphabetMapPage } from '../pages/UkAlphabetMapPage';
 
 type PageFixtures = {
 	aboutPage: AboutPage;
@@ -16,6 +17,7 @@ type PageFixtures = {
 	notFoundPage: NotFoundPage;
 	qualityPage: QualityPage;
 	securityPage: SecurityPage;
+	ukAlphabetMapPage: UkAlphabetMapPage;
 };
 
 export const test = base.extend<PageFixtures>({
@@ -39,6 +41,9 @@ export const test = base.extend<PageFixtures>({
 	},
 	securityPage: async ({ page }, use) => {
 		await use(new SecurityPage(page));
+	},
+	ukAlphabetMapPage: async ({ page }, use) => {
+		await use(new UkAlphabetMapPage(page));
 	},
 });
 

@@ -37,6 +37,7 @@ Live site: [salmon-water-0ad7f5510.8.azurestaticapps.net](https://salmon-water-0
 │   │   └── background.svg
 │   ├── components/
 │   │   ├── LeafletMap.astro
+│   │   ├── UkAlphabetMap.astro
 │   │   └── Welcome.astro
 │   ├── layouts/
 │   │   └── Layout.astro
@@ -67,6 +68,7 @@ Live site: [salmon-water-0ad7f5510.8.azurestaticapps.net](https://salmon-water-0
 │   ├── pages/
 │   │   ├── AboutPage.ts
 │   │   ├── HomePage.ts
+│   │   ├── UkAlphabetMapPage.ts
 │   │   └── MapsPage.ts
 │   ├── steps/
 │   │   ├── maps.steps.ts
@@ -83,6 +85,8 @@ Live site: [salmon-water-0ad7f5510.8.azurestaticapps.net](https://salmon-water-0
 ## Map Data
 
 `public/data/europe-countries.geojson` contains European country geometries selected from the GISCO 2024 1:20 million dataset by `CNTR_ID`. The maps page switches among 2024 Eurostat renewable-energy data, OECD net childcare costs, and a curated qualitative school-uniform policy dataset. A separate Natural Earth 1:110m world map highlights 38 visited countries; Vatican City is shown with a pin because microstates are omitted at that scale. Natural Earth boundaries are public domain (CC0). The uniform map describes prevailing de facto practice in state schools, with per-country notes and source links in popups. Adapters normalize the source records and the repository caches fetched data for the lifetime of the page.
+
+The UK A–Z Random Settlements map is the first section in the Maps page and its on-page menu. It fetches live GeoJSON on demand and uses the same detailed GISCO 2024 European boundaries as the childcare map, initially centered on the UK. It credits Ordnance Survey Open Data and EuroGeographics on the map.
 
 ## Local Development
 

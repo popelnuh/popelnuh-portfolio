@@ -7,6 +7,8 @@ export class MapsPage {
 	readonly nav: NavBarComponent;
 	readonly heading: Locator;
 	readonly pageContents: Locator;
+	readonly pageContentsLinks: Locator;
+	readonly ukAlphabetContentsLink: Locator;
 	readonly educationContentsLink: Locator;
 	readonly worldContentsLink: Locator;
 	readonly heyerdahlContentsLink: Locator;
@@ -103,6 +105,10 @@ export class MapsPage {
 		this.nav = new NavBarComponent(page);
 		this.heading = page.getByRole('heading', { name: 'Maps', exact: true });
 		this.pageContents = page.getByRole('navigation', { name: 'On this page' });
+		this.pageContentsLinks = this.pageContents.getByRole('link');
+		this.ukAlphabetContentsLink = this.pageContents.getByTestId(
+			'maps-toc-uk-alphabet-settlements',
+		);
 		this.educationContentsLink = this.pageContents.getByRole('link', {
 			name: 'European Children Education Insights',
 		});
@@ -320,6 +326,10 @@ export class MapsPage {
 		await this.goto(`/maps?dataset=${encodeURIComponent(datasetKey)}`);
 	}
 
+	async followUkAlphabetContentsLink(): Promise<void> {
+		await this.ukAlphabetContentsLink.click();
+	}
+
 	async setDesktopViewport(): Promise<void> {
 		await this.page.setViewportSize({ width: 1280, height: 900 });
 	}
@@ -337,7 +347,7 @@ export class MapsPage {
 	async contentsAreAboveFirstMap(): Promise<boolean> {
 		return this.page.evaluate(() => {
 			const contents = document.querySelector<HTMLElement>('.maps-contents');
-			const firstMap = document.getElementById('european-education-insights');
+			const firstMap = document.getElementById('uk-alphabet-settlements');
 			return Boolean(
 				contents &&
 				firstMap &&

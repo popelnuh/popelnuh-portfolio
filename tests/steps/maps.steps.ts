@@ -12,6 +12,78 @@ Given('I open the Maps page with dataset {string}', async ({ mapsPage }, dataset
 	await mapsPage.gotoDataset(datasetKey);
 });
 
+Then('the UK A–Z map is first in Maps contents', async ({ mapsPage }) => {
+	await expect(mapsPage.pageContentsLinks.first()).toHaveAttribute(
+		'href',
+		'#uk-alphabet-settlements',
+	);
+	await expect(mapsPage.ukAlphabetContentsLink).toBeVisible();
+});
+
+When('I follow the UK A–Z map contents link', async ({ mapsPage }) => {
+	await mapsPage.followUkAlphabetContentsLink();
+});
+
+Then('the UK settlements map is ready without loading data', async ({ ukAlphabetMapPage }) => {
+	await expect(ukAlphabetMapPage.heading).toBeVisible();
+	await expect(ukAlphabetMapPage.generateButton).toBeEnabled();
+	await expect(ukAlphabetMapPage.status).toHaveText(
+		'Generate a random settlement for each available letter.',
+	);
+	await expect(ukAlphabetMapPage.markers).toHaveCount(0);
+	await expect(ukAlphabetMapPage.osAttribution).toBeVisible();
+	await expect(ukAlphabetMapPage.ukBoundary).toBeVisible();
+});
+
+When('I generate a UK A–Z set', async ({ ukAlphabetMapPage }) => {
+	await ukAlphabetMapPage.generate();
+});
+
+Then('random settlement markers load on the UK map', async ({ ukAlphabetMapPage }) => {
+	await expect(ukAlphabetMapPage.status).toContainText('random settlements loaded');
+	expect(await ukAlphabetMapPage.markerCount()).toBeGreaterThan(0);
+	expect(await ukAlphabetMapPage.hasOverlappingMarkers()).toBe(false);
+	await expect(ukAlphabetMapPage.settlementLetter).toHaveCSS('font-size', '28px');
+	await expect(ukAlphabetMapPage.settlementDot).toHaveCSS('width', '8px');
+	expect(ukAlphabetMapPage.getApiRequestCount()).toBe(1);
+});
+
+When('I click a settlement letter', async ({ ukAlphabetMapPage }) => {
+	await ukAlphabetMapPage.clickFirstSettlementLetter();
+});
+
+When('I close the popup and click its point', async ({ ukAlphabetMapPage }) => {
+	await ukAlphabetMapPage.closePopupAndClickFirstSettlementDot();
+});
+
+Then('its popup shows its settlement details', async ({ ukAlphabetMapPage }) => {
+	await expect(ukAlphabetMapPage.popup).toBeVisible();
+	await expect(ukAlphabetMapPage.popup.getByRole('heading')).toBeVisible();
+	await expect(ukAlphabetMapPage.popup).toContainText('Type:');
+	await expect(ukAlphabetMapPage.popup).toContainText('Location:');
+});
+
+When('I generate another UK A–Z set', async ({ ukAlphabetMapPage }) => {
+	await ukAlphabetMapPage.generateAgain();
+});
+
+Then('the previous markers are replaced without browser errors', async ({ ukAlphabetMapPage }) => {
+	await expect(ukAlphabetMapPage.status).toContainText('random settlements loaded');
+	await expect(ukAlphabetMapPage.markers).toHaveCount(
+		ukAlphabetMapPage.getMarkerCountBeforeReroll(),
+	);
+	expect(ukAlphabetMapPage.getApiRequestCount()).toBe(2);
+	expect(ukAlphabetMapPage.getErrors()).toEqual([]);
+});
+
+Then('the mobile UK map layout fits without horizontal overflow', async ({ ukAlphabetMapPage }) => {
+	await ukAlphabetMapPage.setMobileViewport();
+	await expect(ukAlphabetMapPage.generateButton).toBeVisible();
+	await expect(ukAlphabetMapPage.map).toBeVisible();
+	expect(await ukAlphabetMapPage.hasHorizontalOverflow()).toBe(false);
+	expect(await ukAlphabetMapPage.hasOverlappingMarkers()).toBe(false);
+});
+
 Then('the Maps URL includes dataset {string}', async ({ mapsPage }, datasetKey) => {
 	expect(new URL(mapsPage.getCurrentUrl()).searchParams.get('dataset')).toBe(datasetKey);
 });
@@ -26,6 +98,10 @@ Then('the map dataset tab flow completes without browser errors', async ({ mapsP
 });
 
 Then('the Maps contents links point to all map sections', async ({ mapsPage }) => {
+	await expect(mapsPage.ukAlphabetContentsLink).toHaveAttribute(
+		'href',
+		'#uk-alphabet-settlements',
+	);
 	await expect(mapsPage.educationContentsLink).toHaveAttribute(
 		'href',
 		'#european-education-insights',
@@ -36,7 +112,7 @@ Then('the Maps contents links point to all map sections', async ({ mapsPage }) =
 });
 
 Then('the first map section is active in the contents navigation', async ({ mapsPage }) => {
-	await expect(mapsPage.educationContentsLink).toHaveAttribute('aria-current', 'location');
+	await expect(mapsPage.ukAlphabetContentsLink).toHaveAttribute('aria-current', 'location');
 });
 
 When('I navigate to the Renewable Energy section', async ({ mapsPage }) => {

@@ -9,6 +9,21 @@ Feature: European data maps
     And the Renewable Energy section follows the World Travel Map
     And the world map renders without browser errors
 
+  Scenario: Generate and re-roll UK A–Z settlements
+    Given I open the Maps page
+    Then the UK A–Z map is first in Maps contents
+    When I follow the UK A–Z map contents link
+    Then the UK settlements map is ready without loading data
+    When I generate a UK A–Z set
+    Then random settlement markers load on the UK map
+    When I click a settlement letter
+    Then its popup shows its settlement details
+    When I close the popup and click its point
+    Then its popup shows its settlement details
+    When I generate another UK A–Z set
+    Then the previous markers are replaced without browser errors
+    And the mobile UK map layout fits without horizontal overflow
+
   Scenario: Navigate the contents to the Thor Heyerdahl expedition map
     Given I open the Maps page
     Then the Maps contents links point to all map sections
