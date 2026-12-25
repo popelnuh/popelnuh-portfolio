@@ -2,6 +2,7 @@
 import Layout from '../layouts/Layout.astro';
 import HeyerdahlMap from '../components/HeyerdahlMap.astro';
 import LeafletMap from '../components/LeafletMap.astro';
+import UkAlphabetMap from '../components/UkAlphabetMap.astro';
 import WorldTravelMap from '../components/WorldTravelMap.astro';
 import { mapStrategies } from '../lib/mapStrategies';
 ---
@@ -17,6 +18,14 @@ import { mapStrategies } from '../lib/mapStrategies';
 				<nav aria-label="On this page">
 					<p class="contents-label">On this page</p>
 					<ul class="page-contents">
+						<li>
+							<a
+								href="#uk-alphabet-settlements"
+								data-testid="maps-toc-uk-alphabet-settlements"
+							>
+								UK A–Z Random Settlements
+							</a>
+						</li>
 						<li>
 							<a
 								href="#european-education-insights"
@@ -57,7 +66,7 @@ import { mapStrategies } from '../lib/mapStrategies';
 				</nav>
 			</aside>
 			<div class="maps-content">
-
+				<UkAlphabetMap />
 				<section
 					id="european-education-insights"
 					aria-labelledby="european-education-insights-heading"

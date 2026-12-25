@@ -1,0 +1,516 @@
+<section
+	id="uk-alphabet-settlements"
+	class="alphabet-map"
+	aria-labelledby="alphabet-map-heading"
+>
+	<header class="page-heading">
+		<p class="eyebrow">United Kingdom · Random settlements</p>
+		<h2 id="alphabet-map-heading">UK A–Z Random Settlements</h2>
+		<p class="intro">
+			Explore one randomly selected city, town, or village for each available letter. Generate a
+			new set whenever you like.
+		</p>
+	</header>
+
+	<div class="map-tools">
+		<button
+			class="generate-button"
+			type="button"
+			data-testid="uk-alphabet-generate"
+		>
+			Generate Random UK A–Z
+		</button>
+		<p class="map-status" role="status" aria-live="polite">
+			Generate a random settlement for each available letter.
+		</p>
+	</div>
+
+	<div class="map-shell">
+		<div
+			class="settlements-map"
+			data-testid="uk-alphabet-map"
+			role="region"
+			aria-label="UK random settlements map"
+		></div>
+	</div>
+	<p class="map-credit">
+		Boundaries: <a
+			href="https://gisco-services.ec.europa.eu/">Eurostat GISCO, 2024 (1:20 million)</a
+		>. &copy; EuroGeographics for the administrative boundaries. Contains OS data &copy; Crown
+		copyright and database right 2026.
+	</p>
+</section>
+
+<script>
+	import * as L from 'leaflet';
+	import 'leaflet/dist/leaflet.css';
+	import type { CountryBoundaries, CountryBoundaryProperties } from '../lib/mapTypes';
+
+	interface SettlementProperties {
+		id: string;
+		name: string;
+		nameAlt: string | null;
+		letter: string;
+		localType: string;
+		district: string | null;
+		county: string | null;
+		country: string | null;
+	}
+
+	interface SettlementFeature {
+		type: 'Feature';
+		geometry: {
+			type: 'Point';
+			coordinates: [number, number];
+		};
+		properties: SettlementProperties;
+	}
+
+	interface SettlementCollection {
+		type: 'FeatureCollection';
+		features: SettlementFeature[];
+	}
+
+	const API_URL =
+		'https://popelnuh-api-bdecc4adc4cbgscf.ukwest-01.azurewebsites.net/api/settlements/alphabet';
+	const panel = document.querySelector<HTMLElement>('.alphabet-map');
+	const container = panel?.querySelector<HTMLElement>('[data-testid="uk-alphabet-map"]');
+	const button = panel?.querySelector<HTMLButtonElement>('[data-testid="uk-alphabet-generate"]');
+	const status = panel?.querySelector<HTMLElement>('[role="status"]');
+
+	if (!panel || !container || !button || !status) {
+		throw new Error('The UK A–Z settlements map could not find its required page elements.');
+	}
+
+	const map = L.map(container, { scrollWheelZoom: false }).setView([54.5, -2.5], 5);
+	const markerLayer = L.layerGroup().addTo(map);
+	const connectorLayer = L.layerGroup().addTo(map);
+	let activeMarkers: Array<{ marker: L.Marker; location: L.LatLng }> = [];
+	map.attributionControl.addAttribution(
+		'Contains OS data &copy; Crown copyright and database right 2026',
+	);
+	map.attributionControl.addAttribution(
+		'&copy; EuroGeographics for the administrative boundaries',
+	);
+
+	const loadCountryBoundaries = async (): Promise<void> => {
+		try {
+			const response = await fetch('/data/europe-countries.geojson');
+			if (!response.ok) {
+				throw new Error(`European boundaries request failed with status ${response.status}`);
+			}
+
+			const boundaries = (await response.json()) as CountryBoundaries;
+			L.geoJSON<CountryBoundaryProperties>(boundaries, {
+				style: () => ({
+					color: '#cbd5e1',
+					weight: 0.8,
+					fillColor: '#f8fafc',
+					fillOpacity: 1,
+				}),
+				onEachFeature: (feature, layer) => {
+					if (feature.properties.CNTR_ID === 'UK' && layer instanceof L.Path) {
+						layer.on('add', () => {
+							layer.getElement()?.setAttribute('data-testid', 'uk-settlement-boundary');
+						});
+					}
+				},
+				interactive: false,
+			}).addTo(map);
+		} catch (error: unknown) {
+			console.error('Unable to load map boundaries from /data/europe-countries.geojson', error);
+			if (!button.disabled) {
+				status.textContent = 'Map boundaries could not be loaded. Settlements can still be generated.';
+			}
+		}
+	};
+
+	void loadCountryBoundaries();
+
+	const layoutMarkers = (
+		markers: Array<{ marker: L.Marker; location: L.LatLng }>,
+	): void => {
+		connectorLayer.clearLayers();
+		const occupied: L.Point[] = [];
+		const width = container.clientWidth;
+		const height = container.clientHeight;
+		const markerWidth = 38;
+		const markerHeight = 38;
+		const markerAnchorY = 32;
+		const markerGap = 4;
+
+		for (const entry of markers) {
+			const origin = map.latLngToContainerPoint(entry.location);
+			let position = origin;
+			const overlaps = (candidate: L.Point): boolean =>
+				occupied.some(
+					(placed) =>
+						Math.abs(candidate.x - placed.x) < markerWidth + markerGap &&
+						Math.abs(candidate.y - placed.y) < markerHeight + markerGap,
+				);
+			const isVisible = (candidate: L.Point): boolean =>
+				candidate.x >= markerWidth / 2 &&
+				candidate.x <= width - markerWidth / 2 &&
+				candidate.y >= markerAnchorY &&
+				candidate.y <= height - (markerHeight - markerAnchorY);
+
+			if (overlaps(origin)) {
+				let foundPosition = false;
+				for (let radius = markerWidth + markerGap; radius <= 240 && !foundPosition; radius += 12) {
+					for (let step = 0; step < 24; step += 1) {
+						const angle = (step * Math.PI) / 12;
+						const candidate = L.point(
+							origin.x + Math.cos(angle) * radius,
+							origin.y + Math.sin(angle) * radius,
+						);
+						if (isVisible(candidate) && !overlaps(candidate)) {
+							position = candidate;
+							foundPosition = true;
+							break;
+						}
+					}
+				}
+			}
+
+			occupied.push(position);
+			entry.marker.setLatLng(map.containerPointToLatLng(position));
+			if (position.distanceTo(origin) > 1) {
+				L.polyline([entry.location, map.containerPointToLatLng(position)], {
+					color: '#64748b',
+					weight: 1,
+					opacity: 0.6,
+					dashArray: '2 3',
+					interactive: false,
+				}).addTo(connectorLayer);
+			}
+		}
+	};
+
+	map.on('zoomend', () => layoutMarkers(activeMarkers));
+	map.on('resize', () => layoutMarkers(activeMarkers));
+
+	const isRecord = (value: unknown): value is Record<string, unknown> =>
+		typeof value === 'object' && value !== null && !Array.isArray(value);
+	const isNullableString = (value: unknown): value is string | null =>
+		value === null || typeof value === 'string';
+	const isSettlementFeature = (value: unknown): value is SettlementFeature => {
+		if (!isRecord(value) || value.type !== 'Feature') return false;
+		const geometry = value.geometry;
+		const properties = value.properties;
+		if (
+			!isRecord(geometry) ||
+			geometry.type !== 'Point' ||
+			!Array.isArray(geometry.coordinates) ||
+			geometry.coordinates.length < 2 ||
+			typeof geometry.coordinates[0] !== 'number' ||
+			typeof geometry.coordinates[1] !== 'number' ||
+			!Number.isFinite(geometry.coordinates[0]) ||
+			!Number.isFinite(geometry.coordinates[1]) ||
+			Math.abs(geometry.coordinates[0]) > 180 ||
+			Math.abs(geometry.coordinates[1]) > 90 ||
+			!isRecord(properties)
+		) {
+			return false;
+		}
+
+		return (
+			typeof properties.id === 'string' &&
+			typeof properties.name === 'string' &&
+			(properties.nameAlt === null || typeof properties.nameAlt === 'string') &&
+			typeof properties.letter === 'string' &&
+			/^[A-Z]$/.test(properties.letter) &&
+			typeof properties.localType === 'string' &&
+			isNullableString(properties.district) &&
+			isNullableString(properties.county) &&
+			isNullableString(properties.country)
+		);
+	};
+	const parseSettlementCollection = (value: unknown): SettlementCollection => {
+		if (
+			!isRecord(value) ||
+			value.type !== 'FeatureCollection' ||
+			!Array.isArray(value.features) ||
+			!value.features.every(isSettlementFeature)
+		) {
+			throw new Error('The settlements API returned invalid GeoJSON.');
+		}
+		return { type: 'FeatureCollection', features: value.features };
+	};
+
+	const createPopup = (settlement: SettlementProperties): HTMLElement => {
+		const content = document.createElement('article');
+		content.className = 'settlement-popup';
+
+		const heading = document.createElement('h2');
+		heading.textContent = settlement.name;
+		content.append(heading);
+
+		if (settlement.nameAlt) {
+			const alternativeName = document.createElement('p');
+			alternativeName.className = 'alternative-name';
+			alternativeName.textContent = `(${settlement.nameAlt})`;
+			content.append(alternativeName);
+		}
+
+		const type = document.createElement('p');
+		const typeLabel = document.createElement('strong');
+		typeLabel.textContent = 'Type: ';
+		type.append(typeLabel, document.createTextNode(settlement.localType));
+		content.append(type);
+
+		const locationValues = [
+			settlement.district,
+			settlement.county,
+			settlement.country,
+		].filter((value): value is string => value !== null && value.length > 0);
+		if (locationValues.length) {
+			const location = document.createElement('p');
+			const locationLabel = document.createElement('strong');
+			locationLabel.textContent = 'Location: ';
+			location.append(locationLabel, document.createTextNode(locationValues.join(', ')));
+			content.append(location);
+		}
+
+		return content;
+	};
+
+	const generateSettlements = async (): Promise<void> => {
+		button.disabled = true;
+		button.textContent = 'Generating…';
+		status.textContent = 'Loading random settlements…';
+		markerLayer.clearLayers();
+		connectorLayer.clearLayers();
+		activeMarkers = [];
+
+		try {
+			const response = await fetch(API_URL);
+			if (!response.ok) {
+				throw new Error(`Settlements request failed with status ${response.status}`);
+			}
+
+			const collection = parseSettlementCollection(await response.json());
+			const bounds = L.latLngBounds([]);
+			const letters = new Set<string>();
+			const markers: Array<{ marker: L.Marker; location: L.LatLng }> = [];
+
+			for (const feature of collection.features) {
+				const [longitude, latitude] = feature.geometry.coordinates;
+				const { properties } = feature;
+				const location = L.latLng(latitude, longitude);
+				letters.add(properties.letter);
+				bounds.extend(location);
+
+				const marker = L.marker(location, {
+					title: `${properties.letter}: ${properties.name}`,
+					icon: L.divIcon({
+						className: 'uk-letter-marker',
+						html: `<span class="settlement-letter" data-testid="uk-settlement-letter" aria-hidden="true">${properties.letter}</span><span class="settlement-dot" data-testid="uk-settlement-dot" aria-hidden="true"></span>`,
+						iconSize: [38, 38],
+						iconAnchor: [19, 32],
+					}),
+				});
+				marker.bindPopup(createPopup(properties), {
+					autoPanPaddingTopLeft: [48, 48],
+					autoPanPaddingBottomRight: [12, 12],
+				});
+				marker.on('add', () => {
+					marker.getElement()?.setAttribute('data-testid', 'uk-settlement-marker');
+				});
+				marker.on('popupopen', (event: L.PopupEvent) => {
+					event.popup.getElement()?.setAttribute('data-testid', 'uk-settlement-popup');
+				});
+				marker.addTo(markerLayer);
+				markers.push({ marker, location });
+			}
+
+			activeMarkers = markers;
+			if (bounds.isValid()) {
+				map.fitBounds(bounds, { padding: [48, 48], maxZoom: 8 });
+				layoutMarkers(markers);
+			}
+
+			const missingLetters = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].filter(
+				(letter) => !letters.has(letter),
+			);
+			status.textContent =
+				collection.features.length === 0
+					? 'No settlements were returned. Try generating again.'
+					: `${collection.features.length} random settlements loaded.${
+							missingLetters.length
+								? ` ${missingLetters.join(', ')} ${
+										missingLetters.length === 1 ? 'is' : 'are'
+									} not available in the current data.`
+								: ''
+						} Select a letter marker for details.`;
+		} catch (error: unknown) {
+			console.error(`Unable to load UK A–Z settlements from ${API_URL}`, error);
+			status.textContent = 'Settlements could not be loaded. Please try again.';
+		} finally {
+			button.disabled = false;
+			button.textContent = 'Generate Random UK A–Z';
+		}
+	};
+
+	button.addEventListener('click', () => void generateSettlements());
+</script>
+
+<style>
+	.alphabet-map {
+		margin-bottom: 56px;
+		padding-bottom: 32px;
+		border-bottom: 1px solid var(--border-subtle);
+		scroll-margin-top: 6rem;
+	}
+
+	.page-heading {
+		margin-bottom: 24px;
+	}
+
+	.eyebrow {
+		margin: 0 0 7px;
+		color: var(--accent-muted);
+		font-size: 0.8rem;
+		font-weight: 750;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+	}
+
+	h2 {
+		margin: 0;
+		color: var(--text-primary);
+		font-size: clamp(1.35rem, 3vw, 1.75rem);
+		letter-spacing: -0.03em;
+	}
+
+	.intro {
+		max-width: 650px;
+		margin: 12px 0 0;
+		color: var(--text-body);
+		font-size: 1.02rem;
+		line-height: 1.6;
+	}
+
+	.map-tools {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 12px 18px;
+		margin-bottom: 14px;
+	}
+
+	.generate-button {
+		min-height: 44px;
+		padding: 0 18px;
+		border: 1px solid var(--accent);
+		border-radius: 7px;
+		background: var(--accent);
+		color: #fff;
+		font: inherit;
+		font-weight: 700;
+		cursor: pointer;
+		transition: background-color 160ms ease, border-color 160ms ease;
+	}
+
+	.generate-button:hover:not(:disabled) {
+		border-color: var(--accent-hover);
+		background: var(--accent-hover);
+	}
+
+	.generate-button:focus-visible {
+		outline: 3px solid rgb(30 41 59 / 28%);
+		outline-offset: 3px;
+	}
+
+	.generate-button:disabled {
+		cursor: wait;
+		opacity: 0.72;
+	}
+
+	.map-status {
+		margin: 0;
+		color: var(--accent-muted);
+		font-size: 0.9rem;
+		line-height: 1.5;
+	}
+
+	.map-shell {
+		width: 100%;
+	}
+
+	.settlements-map {
+		width: 100%;
+		height: 520px;
+		border: 1px solid var(--border-subtle);
+		border-radius: 12px;
+		background: #eef2f4;
+	}
+
+	.map-credit {
+		margin: 10px 0 0;
+		color: var(--accent-muted);
+		font-size: 0.82rem;
+		line-height: 1.5;
+	}
+
+	.map-credit a {
+		color: inherit;
+	}
+
+	:global(.uk-letter-marker) {
+		display: flex;
+		width: 38px;
+		height: 38px;
+		align-items: center;
+		flex-direction: column;
+		color: #1e293b;
+		cursor: pointer;
+		transition: color 140ms ease;
+	}
+
+	:global(.uk-letter-marker .settlement-letter) {
+		display: block;
+		height: 28px;
+		font: 800 1.75rem/28px system-ui, sans-serif;
+		text-shadow: 0 0 4px #fff, 0 1px 2px #fff;
+	}
+
+	:global(.uk-letter-marker .settlement-dot) {
+		display: block;
+		width: 8px;
+		height: 8px;
+		border: 2px solid #fff;
+		border-radius: 50%;
+		background: #0f766e;
+		box-shadow: 0 1px 4px rgb(15 23 42 / 40%);
+	}
+
+	:global(.uk-letter-marker:hover) {
+		color: #0f766e;
+	}
+
+	:global(.settlement-popup h2) {
+		margin: 0 0 4px;
+		color: var(--text-primary);
+		font-size: 1rem;
+	}
+
+	:global(.settlement-popup p) {
+		margin: 5px 0 0;
+		color: var(--text-body);
+		font-size: 0.85rem;
+		line-height: 1.45;
+	}
+
+	:global(.settlement-popup .alternative-name) {
+		margin-top: 0;
+		color: var(--accent-muted);
+		font-style: italic;
+	}
+
+	@media (max-width: 767px) {
+		.settlements-map {
+			height: 58vh;
+			min-height: 360px;
+		}
+	}
+</style>
