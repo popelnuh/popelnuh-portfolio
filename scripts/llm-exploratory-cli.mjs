@@ -18,7 +18,7 @@ const apiKey = process.env.GEMINI_API_KEY;
 if (!apiKey) throw new Error('GEMINI_API_KEY must be configured.');
 
 const sessionName = `llm-exploratory-cli-${process.pid}`;
-const modelName = 'gemini-4-hydrogen';
+const modelName = 'gemini-helium';
 const geminiEndpoint = 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions';
 const maxExplorationCommands = 10;
 const commandTimeoutMs = 60_000;
