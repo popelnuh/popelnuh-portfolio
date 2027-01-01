@@ -1,0 +1,55 @@
+name: "[Manual] LLM Exploratory Playwright CLI"
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  explore-site:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v5
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install project dependencies
+        run: npm ci
+
+      - name: Install Playwright CLI without changing manifests
+        run: npm install --no-save --no-package-lock @playwright/cli
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Explore the site with Gemini
+        env:
+          SITE_URL: https://www.popelnuh.com
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: node scripts/llm-exploratory-cli.mjs
+
+      - name: Upload exploratory artifacts
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: llm-exploratory-playwright-cli
+          path: llm-exploratory-cli-artifacts/
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Append exploration report
+        if: always()
+        shell: bash
+        run: |
+          if [ -f llm-exploratory-cli-artifacts/summary.md ]; then
+            cat llm-exploratory-cli-artifacts/summary.md >> "$GITHUB_STEP_SUMMARY"
+          else
+            printf '%s\n' 'LLM exploratory Playwright CLI did not produce a report.' >> "$GITHUB_STEP_SUMMARY"
+          fi
