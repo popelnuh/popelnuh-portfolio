@@ -1,4 +1,4 @@
-name: OWASP PR Review
+name: "[PR] OWASP Security Review"
 
 on:
   pull_request:

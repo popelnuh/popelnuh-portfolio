@@ -1,11 +1,12 @@
-name: CI Failure Triage
+name: "[Auto] CI Failure Triage"
 
 on:
   workflow_run:
     workflows:
-      - Unit Tests
-      - Scheduled Live E2E
-      - Azure Static Web Apps CI/CD
+      - "[CI] Unit Tests"
+      - "[Scheduled] Live E2E"
+      - "[CI] Azure Static Web Apps"
+      - "[Scheduled] Visual Explorer"
     types:
       - completed
 
