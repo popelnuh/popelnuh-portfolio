@@ -39,6 +39,12 @@ export interface SettlementQueryOptions {
 
 const API_URL =
 	'https://popelnuh-api-bdecc4adc4cbgscf.ukwest-01.azurewebsites.net/api/settlements/alphabet';
+const requestTimeoutMs = 2_000;
+const maxRequestAttempts = 2;
+
+const isRetryableFetchError = (error: unknown): boolean =>
+	error instanceof TypeError ||
+	(error instanceof DOMException && ['AbortError', 'TimeoutError'].includes(error.name));
 
 export function buildSettlementsUrl(
 	options: SettlementQueryOptions,
@@ -63,12 +69,29 @@ export async function loadSettlements(
 	options: SettlementQueryOptions,
 ): Promise<SettlementCollection> {
 	const url = buildSettlementsUrl(options);
-	const response = await fetch(url);
-	if (!response.ok) {
-		throw new Error(`Settlements request failed with status ${response.status}`);
-	}
+	const response = await fetchSettlements(url);
 
 	return parseSettlementCollection(await response.json());
+}
+
+async function fetchSettlements(url: string, attempt = 1): Promise<Response> {
+	let response: Response;
+	try {
+		response = await fetch(url, { signal: AbortSignal.timeout(requestTimeoutMs) });
+	} catch (error) {
+		if (attempt < maxRequestAttempts && isRetryableFetchError(error)) {
+			return fetchSettlements(url, attempt + 1);
+		}
+		throw error;
+	}
+
+	if (response.ok) return response;
+
+	const error = new Error(`Settlements request failed with status ${response.status}`);
+	if (response.status >= 500 && attempt < maxRequestAttempts) {
+		return fetchSettlements(url, attempt + 1);
+	}
+	throw error;
 }
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>

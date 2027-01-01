@@ -1,6 +1,7 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
 	buildSettlementsUrl,
+	loadSettlements,
 	parseSettlementCollection,
 } from './settlementsClient';
 
@@ -66,6 +67,34 @@ describe('settlements client', () => {
 				filters: { minDistanceKm: 40 },
 			},
 		});
+	});
+
+	it('retries a timed-out API request once before returning valid data', async () => {
+		const fetchMock = vi.spyOn(globalThis, 'fetch')
+			.mockRejectedValueOnce(new DOMException('The operation timed out', 'TimeoutError'))
+			.mockResolvedValueOnce(new Response(JSON.stringify({
+				type: 'FeatureCollection',
+				features: [],
+			}), { status: 200 }));
+
+		await expect(
+			loadSettlements({ minDistanceKm: 0, includeContainsX: true }),
+		).resolves.toEqual({
+			type: 'FeatureCollection',
+			features: [],
+		});
+		expect(fetchMock).toHaveBeenCalledTimes(2);
+		expect(fetchMock.mock.calls[0]?.[1]?.signal).toBeDefined();
+	});
+
+	it('does not retry a non-transient client error', async () => {
+		const fetchMock = vi.spyOn(globalThis, 'fetch')
+			.mockResolvedValue(new Response('Bad request', { status: 400 }));
+
+		await expect(
+			loadSettlements({ minDistanceKm: 0, includeContainsX: true }),
+		).rejects.toThrow('Settlements request failed with status 400');
+		expect(fetchMock).toHaveBeenCalledTimes(1);
 	});
 
 	it('accepts legacy GeoJSON responses without metadata', () => {
