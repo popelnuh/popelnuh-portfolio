@@ -23,9 +23,34 @@ import MapSectionHeader from './MapSectionHeader.astro';
 		>
 			Generate Random UK A–Z
 		</button>
+		<div class="settlement-controls" role="group" aria-label="Settlement filters">
+			<label class="distance-control">
+				<span>Minimum distance</span>
+				<span class="distance-input">
+					<input
+						type="number"
+						min="0"
+						max="200"
+						step="10"
+						value="0"
+						data-testid="uk-alphabet-min-distance"
+					/>
+					<span>km</span>
+				</span>
+			</label>
+			<label class="contains-x-control">
+				<input
+					type="checkbox"
+					checked
+					data-testid="uk-alphabet-include-contains-x"
+				/>
+				<span>Include settlements with X in the name</span>
+			</label>
+		</div>
 		<p class="map-status" role="status" aria-live="polite">
 			Generate a random settlement for each available letter.
 		</p>
+		<p class="relaxed-note" data-testid="uk-alphabet-relaxed-note" hidden></p>
 	</div>
 
 	<div class="map-shell">
@@ -48,41 +73,34 @@ import MapSectionHeader from './MapSectionHeader.astro';
 	import * as L from 'leaflet';
 	import 'leaflet/dist/leaflet.css';
 	import { trackUmamiEvent } from '../lib/analytics';
+	import {
+		loadSettlements,
+		type SettlementProperties,
+	} from '../lib/settlementsClient';
 	import type { CountryBoundaries, CountryBoundaryProperties } from '../lib/mapTypes';
-
-	interface SettlementProperties {
-		id: string;
-		name: string;
-		nameAlt: string | null;
-		letter: string;
-		localType: string;
-		district: string | null;
-		county: string | null;
-		country: string | null;
-	}
-
-	interface SettlementFeature {
-		type: 'Feature';
-		geometry: {
-			type: 'Point';
-			coordinates: [number, number];
-		};
-		properties: SettlementProperties;
-	}
-
-	interface SettlementCollection {
-		type: 'FeatureCollection';
-		features: SettlementFeature[];
-	}
-
-	const API_URL =
-		'https://popelnuh-api-bdecc4adc4cbgscf.ukwest-01.azurewebsites.net/api/settlements/alphabet';
 	const panel = document.querySelector<HTMLElement>('.alphabet-map');
 	const container = panel?.querySelector<HTMLElement>('[data-testid="uk-alphabet-map"]');
 	const button = panel?.querySelector<HTMLButtonElement>('[data-testid="uk-alphabet-generate"]');
 	const status = panel?.querySelector<HTMLElement>('[role="status"]');
+	const minDistanceInput = panel?.querySelector<HTMLInputElement>(
+		'[data-testid="uk-alphabet-min-distance"]',
+	);
+	const includeContainsXInput = panel?.querySelector<HTMLInputElement>(
+		'[data-testid="uk-alphabet-include-contains-x"]',
+	);
+	const relaxedNote = panel?.querySelector<HTMLElement>(
+		'[data-testid="uk-alphabet-relaxed-note"]',
+	);
 
-	if (!panel || !container || !button || !status) {
+	if (
+		!panel ||
+		!container ||
+		!button ||
+		!status ||
+		!minDistanceInput ||
+		!includeContainsXInput ||
+		!relaxedNote
+	) {
 		throw new Error('The UK A–Z settlements map could not find its required page elements.');
 	}
 
@@ -200,54 +218,6 @@ import MapSectionHeader from './MapSectionHeader.astro';
 	map.on('resize', () => layoutMarkers(activeMarkers));
 	window.addEventListener('resize', () => map.invalidateSize({ animate: false }));
 
-	const isRecord = (value: unknown): value is Record<string, unknown> =>
-		typeof value === 'object' && value !== null && !Array.isArray(value);
-	const isNullableString = (value: unknown): value is string | null =>
-		value === null || typeof value === 'string';
-	const isSettlementFeature = (value: unknown): value is SettlementFeature => {
-		if (!isRecord(value) || value.type !== 'Feature') return false;
-		const geometry = value.geometry;
-		const properties = value.properties;
-		if (
-			!isRecord(geometry) ||
-			geometry.type !== 'Point' ||
-			!Array.isArray(geometry.coordinates) ||
-			geometry.coordinates.length < 2 ||
-			typeof geometry.coordinates[0] !== 'number' ||
-			typeof geometry.coordinates[1] !== 'number' ||
-			!Number.isFinite(geometry.coordinates[0]) ||
-			!Number.isFinite(geometry.coordinates[1]) ||
-			Math.abs(geometry.coordinates[0]) > 180 ||
-			Math.abs(geometry.coordinates[1]) > 90 ||
-			!isRecord(properties)
-		) {
-			return false;
-		}
-
-		return (
-			typeof properties.id === 'string' &&
-			typeof properties.name === 'string' &&
-			(properties.nameAlt === null || typeof properties.nameAlt === 'string') &&
-			typeof properties.letter === 'string' &&
-			/^[A-Z]$/.test(properties.letter) &&
-			typeof properties.localType === 'string' &&
-			isNullableString(properties.district) &&
-			isNullableString(properties.county) &&
-			isNullableString(properties.country)
-		);
-	};
-	const parseSettlementCollection = (value: unknown): SettlementCollection => {
-		if (
-			!isRecord(value) ||
-			value.type !== 'FeatureCollection' ||
-			!Array.isArray(value.features) ||
-			!value.features.every(isSettlementFeature)
-		) {
-			throw new Error('The settlements API returned invalid GeoJSON.');
-		}
-		return { type: 'FeatureCollection', features: value.features };
-	};
-
 	const createPopup = (settlement: SettlementProperties): HTMLElement => {
 		const content = document.createElement('article');
 		content.className = 'settlement-popup';
@@ -286,20 +256,25 @@ import MapSectionHeader from './MapSectionHeader.astro';
 	};
 
 	const generateSettlements = async (): Promise<void> => {
+		if (!minDistanceInput.checkValidity()) {
+			minDistanceInput.reportValidity();
+			return;
+		}
+
 		button.disabled = true;
 		button.textContent = 'Generating…';
 		status.textContent = 'Loading random settlements…';
+		relaxedNote.hidden = true;
+		relaxedNote.textContent = '';
 		markerLayer.clearLayers();
 		connectorLayer.clearLayers();
 		activeMarkers = [];
 
 		try {
-			const response = await fetch(API_URL);
-			if (!response.ok) {
-				throw new Error(`Settlements request failed with status ${response.status}`);
-			}
-
-			const collection = parseSettlementCollection(await response.json());
+			const collection = await loadSettlements({
+				minDistanceKm: minDistanceInput.valueAsNumber,
+				includeContainsX: includeContainsXInput.checked,
+			});
 			const bounds = L.latLngBounds([]);
 			const letters = new Set<string>();
 			const markers: Array<{ marker: L.Marker; location: L.LatLng }> = [];
@@ -359,8 +334,12 @@ import MapSectionHeader from './MapSectionHeader.astro';
 									} not available in the current data.`
 								: ''
 						} Select a letter marker for details.`;
+			if (collection.metadata?.relaxedLetters.length) {
+				relaxedNote.textContent = `Minimum distance was relaxed for ${collection.metadata.relaxedLetters.join(', ')}.`;
+				relaxedNote.hidden = false;
+			}
 		} catch (error: unknown) {
-			console.error(`Unable to load UK A–Z settlements from ${API_URL}`, error);
+			console.error('Unable to load UK A–Z settlements', error);
 			status.textContent = 'Settlements could not be loaded. Please try again.';
 		} finally {
 			button.disabled = false;
@@ -378,6 +357,48 @@ import MapSectionHeader from './MapSectionHeader.astro';
 		align-items: center;
 		gap: 12px 18px;
 		margin-bottom: 14px;
+	}
+
+	.settlement-controls {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 10px 16px;
+		color: var(--text-body);
+		font-size: 0.88rem;
+	}
+
+	.distance-control,
+	.distance-input,
+	.contains-x-control {
+		display: inline-flex;
+		align-items: center;
+		gap: 7px;
+	}
+
+	.distance-input input {
+		width: 5.25rem;
+		min-height: 36px;
+		padding: 4px 7px;
+		border: 1px solid var(--border-subtle);
+		border-radius: 6px;
+		background: #fff;
+		color: var(--text-primary);
+		font: inherit;
+	}
+
+	.contains-x-control input {
+		accent-color: var(--accent);
+	}
+
+	.relaxed-note {
+		margin: 0;
+		padding: 5px 9px;
+		border-radius: 999px;
+		background: var(--accent-soft);
+		color: var(--accent-muted);
+		font-size: 0.8rem;
+		line-height: 1.4;
 	}
 
 	.generate-button {

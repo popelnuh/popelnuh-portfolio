@@ -1,7 +1,8 @@
 import type { Locator, Page } from '@playwright/test';
 
-const API_URL =
-	'https://popelnuh-api-bdecc4adc4cbgscf.ukwest-01.azurewebsites.net/api/settlements/alphabet';
+const API_URL = new URL(
+	'https://popelnuh-api-bdecc4adc4cbgscf.ukwest-01.azurewebsites.net/api/settlements/alphabet',
+);
 
 export class UkAlphabetMapPage {
 	readonly panel: Locator;
@@ -39,7 +40,10 @@ export class UkAlphabetMapPage {
 		this.osAttribution = page.getByText(/Contains OS data/).first();
 
 		page.on('request', (request) => {
-			if (request.url() === API_URL) this.apiRequestCount += 1;
+			const requestUrl = new URL(request.url());
+			if (requestUrl.origin === API_URL.origin && requestUrl.pathname === API_URL.pathname) {
+				this.apiRequestCount += 1;
+			}
 		});
 		page.on('pageerror', (error) => this.browserErrors.push(error.message));
 		page.on('console', (message) => {
