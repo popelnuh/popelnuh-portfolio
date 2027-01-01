@@ -1,4 +1,4 @@
-name: Visual Explorer
+name: "[Scheduled] Visual Explorer"
 
 on:
   workflow_dispatch:

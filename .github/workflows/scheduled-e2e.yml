@@ -1,4 +1,4 @@
-name: Scheduled Live E2E
+name: "[Scheduled] Live E2E"
 
 on:
   schedule:
