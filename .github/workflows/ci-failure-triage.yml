@@ -5,7 +5,7 @@ on:
     workflows:
       - "[CI] Unit Tests"
       - "[Scheduled] Live E2E"
-      - "[CI] Azure Static Web Apps"
+      - "[CI/CD] Azure Static Web Apps"
       - "[Scheduled] Visual Explorer"
     types:
       - completed
