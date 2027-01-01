@@ -467,7 +467,7 @@ try {
 			'Content-Type': 'application/json',
 		},
 		body: requestPayload,
-		signal: AbortSignal.timeout(90_000),
+		signal: AbortSignal.timeout(180_000),
 	});
 	responseStatus = response.status;
 	responseText = await response.text();
@@ -503,12 +503,25 @@ const geminiApiDetails = {
 	totalTokens: telemetryValue(tokenUsage.total_tokens),
 	finishReason: telemetryValue(responseData?.choices?.[0]?.finish_reason),
 };
-recordStep('Gemini Vision request completed', {
-	httpStatus: geminiApiDetails.httpStatus,
-	latencyMs,
-	totalTokens: geminiApiDetails.totalTokens,
-	finishReason: geminiApiDetails.finishReason,
-});
+const requestFailureReason = requestError
+	? `Gemini Vision request failed: ${errorMessage(requestError)}`
+	: responseStatus < 200 || responseStatus >= 300
+		? `Gemini API returned HTTP ${responseStatus}.`
+		: responseParseError
+			? `Gemini API returned invalid JSON: ${errorMessage(responseParseError)}`
+			: null;
+recordStep(
+	requestFailureReason
+		? 'Gemini Vision request failed'
+		: 'Gemini Vision request completed',
+	{
+		httpStatus: geminiApiDetails.httpStatus,
+		latencyMs,
+		totalTokens: geminiApiDetails.totalTokens,
+		finishReason: geminiApiDetails.finishReason,
+		...(requestFailureReason ? { failureReason: requestFailureReason } : {}),
+	},
+);
 await writeDiagnostics();
 if (requestError) {
 	throw requestError;
