@@ -1,0 +1,61 @@
+name: "[Manual] Exploratory Playwright CLI"
+
+on:
+  workflow_dispatch:
+  # schedule:
+  #   - cron: "0 8 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  explore-maps:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v5
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install project dependencies
+        run: npm ci
+
+      - name: Install Playwright CLI without changing manifests
+        run: npm install --no-save --no-package-lock @playwright/cli
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Explore /maps with Playwright CLI
+        env:
+          SITE_URL: https://www.popelnuh.com
+        run: node scripts/exploratory-cli.mjs
+
+      - name: Close Playwright CLI sessions
+        if: always()
+        continue-on-error: true
+        run: npx playwright-cli close-all
+
+      - name: Upload exploratory artifacts
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: exploratory-playwright-cli
+          path: cli-artifacts/
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Append exploration summary
+        if: always()
+        shell: bash
+        run: |
+          if [ -f cli-artifacts/summary.md ]; then
+            cat cli-artifacts/summary.md >> "$GITHUB_STEP_SUMMARY"
+          else
+            printf '%s\n' 'Exploratory Playwright CLI did not produce cli-artifacts/summary.md.' >> "$GITHUB_STEP_SUMMARY"
+          fi
