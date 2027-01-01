@@ -3,6 +3,7 @@ import test from 'node:test';
 import {
   DEFAULT_MODEL,
   MAX_ALLOWED_STEPS,
+  MODEL_REQUEST_INTERVAL_MS,
   executeToolBatch,
   formatSnapshotForModel,
   getRetryDelayMs,
@@ -16,6 +17,7 @@ test('model and step configuration use bounded, documented values', () => {
   assert.equal(resolveModel(undefined), DEFAULT_MODEL);
   assert.equal(resolveModel('gemini-3.1-flash-lite'), 'gemini-3.1-flash-lite');
   assert.equal(resolveModel('gemini-3.8-flash'), 'gemini-3.8-flash');
+  assert.equal(MODEL_REQUEST_INTERVAL_MS, 5000);
   assert.throws(() => resolveModel('gemini-unknown'), /GEMINI_MODEL/);
 
   assert.equal(resolveMaxSteps(undefined), 6);

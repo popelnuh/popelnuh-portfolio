@@ -8,6 +8,7 @@ export const DEFAULT_MAX_STEPS = 6;
 export const MAX_ALLOWED_STEPS = 12;
 export const MAX_BATCH_ACTIONS = 3;
 export const MAX_SNAPSHOT_CHARS = 10_000;
+export const MODEL_REQUEST_INTERVAL_MS = 5_000;
 
 const interactiveRoles = new Set([
   'button',
